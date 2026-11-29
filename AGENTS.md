@@ -44,5 +44,8 @@
 After every passing Boot.dev lesson, update `notes/README.md` newest-first with
 the lesson number, title, date, known XP, assignment, changes, English takeaways,
 and a short 中文摘要. Keep notes current without waiting for a reminder.
+Include one simple GitHub-compatible Mermaid diagram and one bilingual
+**Remember** sentence per lesson. Prefer 3–5 short nodes about the lesson's
+concept, not just its coding assignment. Keep existing detailed notes.
 Commit and push the lesson's changes and notes to `origin main`; do not include
 unrelated working-tree edits. If a check fails, fix and rerun it before recording success.

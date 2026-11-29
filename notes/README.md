@@ -14,6 +14,10 @@ Sorted by chapter and lesson number, **newest first**. Each entry includes the
 assignment, repository changes, English takeaways, and a short 中文摘要.
 Only recorded lessons are listed; gaps in numbering are intentional.
 
+**Quick review:** look at each lesson's diagram, read its bilingual **Remember**
+sentence, then try explaining the idea without looking. Diagrams render on GitHub;
+no image downloads or plugins are required.
+
 - [Chapter 8 — Feedback Loops](#chapter-8) · 8.1
 - [Chapter 7](#chapter-7) · 7.2–7.1
 - [Chapter 6](#chapter-6) · 6.12–6.2
@@ -29,6 +33,17 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 <a id="chapter-8"></a>
 
 ## 8.1 — Feedback Loops · 2026-11-29 · +408 XP
+
+```mermaid
+flowchart LR
+    A["Change"] --> B["Run checks"]
+    B --> C{"Pass?"}
+    C -->|No| D["Inspect and fix"]
+    D --> B
+    C -->|Yes| E["Submit"]
+```
+
+**Remember:** Checks turn guesses into evidence. / 用檢查取代猜測。
 
 **What the lesson asked:** Add boolean-only unary `!`, tests, and a spec update.
 Run Ruff formatting, fix any formatting issues, rerun the check, and submit the CLI tests.
@@ -73,6 +88,15 @@ The resubmission passed all four steps and awarded 408 XP.
 
 ## 7.2 — Rule Precedence · 2026-11-28 · +207 XP
 
+```mermaid
+flowchart LR
+    A["Global rules"] --> D["Combined guidance"]
+    B["Project rules"] --> D
+    C["Relevant folder rules"] --> D
+```
+
+**Remember:** Keep specific guidance close to the code it governs. / 特定規則放在相關程式旁。
+
 **What the lesson asked:** Add parser-specific rules for grammar methods and
 syntax errors, then apply them without changing parser behavior.
 
@@ -100,6 +124,14 @@ OpenCode 會合併全域、專案根目錄與相關子目錄的規則。首次�
 ---
 
 ## 7.1 — AGENTS.md · 2026-11-28 · +207 XP
+
+```mermaid
+flowchart LR
+    A["Repeated instructions"] --> B["AGENTS.md"]
+    B --> C["Context for new sessions"]
+```
+
+**Remember:** Write down what you would otherwise repeat. / 把常重複的指示寫成規則。
 
 **What the lesson asked:** Put recurring project instructions in `AGENTS.md` so
 OpenCode loads them at the start of new sessions.
@@ -131,6 +163,14 @@ formatting, lint, and type checks passed.
 
 ## 6.12 — Secrets in Context · 2026-11-28 · +138 XP
 
+```mermaid
+flowchart LR
+    A["Read secret file"] --> B["Permission check"]
+    B --> C["Denied: no contents returned"]
+```
+
+**Remember:** Verify the boundary without revealing the secret. / 驗證阻擋效果，不揭露秘密。
+
 **What the lesson asked:** Block reads of environment files and verify that
 OpenCode denies a `read` tool request for `.env`.
 
@@ -154,6 +194,16 @@ read` without returning file contents. Boot.dev passed its check and awarded
 ---
 
 ## 6.11 — Forking · 2026-11-28 · +138 XP
+
+```mermaid
+flowchart LR
+    A["Conversation checkpoint"] --> B["Original session"]
+    A --> C["Forked session"]
+    B --> D["Same working directory by default"]
+    C --> D
+```
+
+**Remember:** A conversation fork is not filesystem isolation. / 對話分岔不代表檔案隔離。
 
 **What the lesson asked:** Continue from a forked session and add a regression test
 for a call used directly as an argument to another call.
@@ -181,6 +231,15 @@ and the Boot.dev submission passed its nested-call check and awarded 138 XP.
 
 ## 6.10 — Undo and Redo · 2026-11-28 · +138 XP
 
+```mermaid
+flowchart LR
+    A["Before response"] -->|Change| B["After response"]
+    B -->|Undo| A
+    A -->|Redo| B
+```
+
+**Remember:** Verify the files after undo or redo; snapshots have limits. / 復原後仍要確認檔案。
+
 **What the lesson asked:** Add a unary-minus regression test, undo the addition,
 then redo it and verify that the restored test passes.
 
@@ -205,6 +264,15 @@ Boot.dev passed the restored-test check and awarded 138 XP.
 
 ## 6.9 — Configure Compaction · 2026-11-28 · +336 XP
 
+```mermaid
+flowchart LR
+    A["auto: enable compaction"] --> D["Compacted context"]
+    B["keep.tokens: retain recent context"] --> D
+    C["buffer: reserve headroom"] --> D
+```
+
+**Remember:** Keep recent detail and leave room for the next turn. / 保留近期細節，也預留空間。
+
 **What the lesson asked:** Enable automatic compaction, retain 10,000 recent tokens,
 and reserve a 20,000-token buffer.
 
@@ -226,6 +294,14 @@ The Boot.dev submission passed and awarded 336 XP.
 ---
 
 ## 6.8 — Compaction · 2026-11-27
+
+```mermaid
+flowchart LR
+    A["Long conversation"] --> B["Summary and recent context"]
+    B --> C["Continue with less detail"]
+```
+
+**Remember:** Compaction saves space, not every detail. / 濃縮省空間，但會遺失細節。
 
 **What the lesson asked:** Understand how OpenCode keeps long sessions going. A raw
 model API can reject an oversized request; OpenCode automatically compacts the
@@ -253,6 +329,14 @@ OpenCode 接近模型的上下文上限時，會自動將對話濃縮成摘要�
 
 ## 6.7 — Lost in the Middle · 2026-11-27 · +136 XP
 
+```mermaid
+flowchart LR
+    A["Goal and constraints first"] --> B["Supporting detail"]
+    B --> C["Short reminder if needed"]
+```
+
+**Remember:** Put critical information where it is easier to retrieve. / 關鍵資訊放在容易找回的位置。
+
 **What the lesson asked:** Put the goal and key constraints up front. The *Lost in the
 Middle* study found that models often retrieve information better from the beginning or
 end of a long context than from its middle.
@@ -278,6 +362,15 @@ The submitted lesson passed all three README checks and awarded 136 XP.
 ---
 
 ## 6.5 — File Watcher · 2026-11-27 · +136 XP
+
+```mermaid
+flowchart LR
+    A["File changes"] --> B["Watcher filter"]
+    B -->|Relevant| C["Reload watched components"]
+    B -->|Ignored| D["Skip event"]
+```
+
+**Remember:** Ignoring watcher events does not block file reads. / 忽略監視事件不等於禁止讀取。
 
 **What the lesson asked:** understand that OpenCode watches the filesystem so it can reload
 watched skills and plugins while running, that watching cannot merge conflicting edits, and that
@@ -317,6 +410,14 @@ watcher noise is actually a problem.
 ---
 
 ## 6.4 — Ignoring Files · 2026-11-27 · +405 XP
+
+```mermaid
+flowchart LR
+    A["Noisy files"] --> B[".gitignore: Git and normal search"]
+    A --> C[".ignore: search only"]
+```
+
+**Remember:** Choose whether to affect Git, search, or both. / 先分清要影響 Git、搜尋，還是兩者。
 
 **What the lesson asked:** keep noisy files out of the agent's context. OpenCode's content
 searches use ripgrep, which honors `.gitignore` by default, so generated output, dependency
@@ -358,6 +459,14 @@ file at the project root.
 
 ## 6.3 — New Sessions · 2026-11-26 · +335 XP
 
+```mermaid
+flowchart LR
+    A["Fresh session"] --> B["Read relevant files and constraints"]
+    B --> C["Implement and verify"]
+```
+
+**Remember:** A new session needs a brief, not the whole history. / 新對話需要重點交接，不是全部歷史。
+
 **What the lesson asked:** allow `hallucinate` to accept any number of arguments, print
 them separated by spaces with a final newline, and print a blank line when called without
 arguments. Update the tests and language specification.
@@ -391,6 +500,14 @@ arguments. Update the tests and language specification.
 ---
 
 ## 6.2 — Context As RAM · 2026-11-25 · +333 XP
+
+```mermaid
+flowchart LR
+    A["Task"] --> B["Select relevant context"]
+    B --> C["Working memory for this task"]
+```
+
+**Remember:** Context is working memory, not an archive. / 上下文是工作記憶，不是資料倉庫。
 
 **What the lesson asked:** treat the model's context window as working memory, like RAM: give the
 agent relevant task details without bloating its input with unrelated information. The practical
@@ -435,6 +552,14 @@ OpenCode 右侧 Context 区显示 token 用量及占上限的百分比。提示�
 <a id="chapter-5"></a>
 
 ## 5.6 — Task Permissions · 2026-11-23 · +132 XP
+
+```mermaid
+flowchart LR
+    A["Requested action"] --> B["Last matching permission rule"]
+    B --> C["Allow, ask, or deny"]
+```
+
+**Remember:** Put broad rules first and narrow exceptions last. / 廣泛規則在前，特定例外在後。
 
 **What the lesson asked:** add a project-level permission rule that denies the `subagent` action for
 the `explore` resource, then confirm the child agent can no longer be launched. The lesson's fuller
@@ -482,6 +607,14 @@ subagent——所以它是给模型的护栏，不是对人的安全边界。实
 ---
 
 ## 5.5 — Subagents · 2026-11-23 · +198 XP
+
+```mermaid
+flowchart LR
+    A["Parent gives focused brief"] --> B["Child investigates separately"]
+    B --> C["Summary returns to parent"]
+```
+
+**Remember:** Delegate a bounded task, then verify the summary. / 委派明確小任務，再驗證摘要。
 
 **What the lesson asked:** use a subagent to find a `LexicalError` path with no regression test, then
 add that test in a new file. The lesson frames subagents as isolated child sessions that the primary
@@ -532,6 +665,14 @@ subagent 是主 agent 可以并发派生的专用子会话，内置 `general`（
 
 ## 5.4 — Max Steps · 2026-11-23 · +330 XP
 
+```mermaid
+flowchart LR
+    A["Set step budget"] --> B["Agent works within budget"]
+    B --> C["Final summary without tools"]
+```
+
+**Remember:** A step limit bounds drift, not intelligence. / 步數限制控制偏離範圍，不代表能力。
+
 **What the lesson asked:** cap how many agentic steps a custom agent can take by setting `steps` in
 its frontmatter, so a runaway agent stops instead of looping.
 
@@ -564,6 +705,15 @@ agent 既不能改代码也不会无限循环。
 ---
 
 ## 5.3 — Custom Agents · 2026-11-22 · +461 XP
+
+```mermaid
+flowchart LR
+    A["Role instructions"] --> D["Focused agent"]
+    B["Model"] --> D
+    C["Permissions"] --> D
+```
+
+**Remember:** Define the job and the boundaries together. / 同時定義任務與權限邊界。
 
 **What the lesson asked:** create `.opencode/agents/review.md` as a new **primary** agent with a
 review-focused system prompt and permissions that deny everything except `read`, `glob`, and `grep`.
@@ -601,6 +751,14 @@ review-focused system prompt and permissions that deny everything except `read`,
 ---
 
 ## 5.2 — Temperature · 2026-11-21 · +394 XP
+
+```mermaid
+flowchart LR
+    A["Same task"] --> B["Lower temperature: less variation"]
+    A --> C["Higher temperature: more variation"]
+```
+
+**Remember:** Temperature changes variation, not guaranteed quality. / 溫度調整變化程度，不保證品質。
 
 **What the lesson asked:** pick a model that accepts a temperature setting, set the model-level
 `body.temperature` to `0.9`, brainstorm five Sloperator slogans into `SLOGANS.md`, then lower the
@@ -644,6 +802,14 @@ value to `0.1`. Then start a fresh session, ask for five more slogans, and compa
 
 ## 4.8 — Speech to Text · 2026-11-20 · +128 XP
 
+```mermaid
+flowchart LR
+    A["Speak"] --> B["Review transcription"]
+    B --> C["Send and test the result"]
+```
+
+**Remember:** A plausible word can still be the wrong word. / 看似合理的轉寫也可能聽錯。
+
 **What the lesson asked:** create `examples/countdown.slop` from a *dictated* instruction —
 SlopLang that prints 3, 2, 1 on separate lines, then prints `liftoff`. Review the transcription
 before sending it.
@@ -680,6 +846,14 @@ before sending it.
 ---
 
 ## 4.6 — Queueing · 2026-11-20 · +128 XP
+
+```mermaid
+flowchart LR
+    A["New instruction while agent runs"] --> B["Enter: steer current work"]
+    A --> C["Ctrl+X then Enter: queue next work"]
+```
+
+**Remember:** Decide whether to redirect now or wait your turn. / 分清現在轉向，還是排隊等待。
 
 **What the lesson asked:** `hallucinate(1 / 0)✨` crashed with a Python traceback. It had to become a
 SlopLang runtime error reading `division by zero`, keep the correct line number while preserving
@@ -722,6 +896,14 @@ output printed before the failure, and ship with a test. The lesson's prompt-box
 
 ## 4.5 — The Prompt Box · 2026-11-20 · +328 XP
 
+```mermaid
+flowchart LR
+    A["Compose task and expected output"] --> B["Attach relevant files"]
+    B --> C["Send and verify"]
+```
+
+**Remember:** Give the agent both the source and the success condition. / 提供參考資料，也說明成功條件。
+
 **What the lesson asked:** create `examples/doubling.slop` that doubles the number 13 and prints
 26, using the prompt box properly — attach `docs/spec.md` and `examples/hello.slop` with `@`,
 write a multiline prompt with the task separated from its expected output, then verify with shell
@@ -754,6 +936,14 @@ mode.
 ---
 
 ## 4.4 — Steering · 2026-11-19 · +326 XP
+
+```mermaid
+flowchart LR
+    A["Agent working"] --> B["Clarify the requirement"]
+    B --> C["Continue toward corrected goal"]
+```
+
+**Remember:** Correct direction early to avoid rework. / 越早修正方向，越少返工。
 
 **What the lesson asked:** add a CLI flag that validates a file's syntax without executing it.
 Partway through, the request was steered: use `--check` instead of the originally named
@@ -791,6 +981,14 @@ Partway through, the request was steered: use `--check` instead of the originall
 ---
 
 ## 4.2 — Plan Agent · 2026-11-18 · +387 XP
+
+```mermaid
+flowchart LR
+    A["Inspect and clarify"] --> B["Plan scope and checks"]
+    B --> C["Implement and validate"]
+```
+
+**Remember:** Reduce uncertainty before writing code. / 先減少不確定性，再寫程式。
 
 **What the lesson asked:** add `loadbearing` to SlopLang — an immutable variable declaration
 (`const`-like). It must require an initializer, share `slop`'s scoping rules, forbid
@@ -832,6 +1030,14 @@ Plan the work before touching code, and document it in the spec.
 
 ## 4.1 — Prompting · 2026-11-17 · +187 XP
 
+```mermaid
+flowchart LR
+    A["Describe the bug"] --> B["Specify expected behavior"]
+    B --> C["Fix and test exact output"]
+```
+
+**Remember:** A concrete expected result makes a prompt testable. / 明確的預期結果讓提示可以被驗證。
+
 **What the lesson asked:** make `\t` in `examples/tab.slop` print a real tab instead of the
 letter `t`, then prove it with tests.
 
@@ -861,6 +1067,14 @@ letter `t`, then prove it with tests.
 
 ## 3.6 — Tool Permissions · 2026-11-17 · +124 XP
 
+```mermaid
+flowchart LR
+    A["Tool request"] --> B["Broad rule then specific exceptions"]
+    B --> C["Last match decides permission"]
+```
+
+**Remember:** Permission order is behavior, not decoration. / 權限順序會直接影響行為。
+
 **What the lesson asked:** allow `run_slop` and `bootdev run` while requiring approval for every
 other shell command, with the broad rule before the exceptions.
 
@@ -888,6 +1102,14 @@ other shell command, with the broad rule before the exceptions.
 ---
 
 ## 3.5 — Create a Custom Tool · 2026-11-17 · +249 XP
+
+```mermaid
+flowchart LR
+    A["Structured input"] --> B["Run SlopLang from project root"]
+    B --> C["Return stdout, stderr, exit code"]
+```
+
+**Remember:** A reliable tool has a predictable input and output contract. / 穩定工具需要明確的輸入輸出格式。
 
 **What the lesson asked:** build an OpenCode plugin tool that runs a SlopLang file with
 Sloperator and returns stdout, stderr, and the exit code as JSON.
