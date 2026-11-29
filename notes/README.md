@@ -15,6 +15,7 @@ Chapter study guides (mental models, cheat sheets, self-tests) live in [`chapter
 **What the lesson asked:** Add boolean-only unary `!`, tests, and a spec update.
 Run Ruff formatting, fix any formatting issues, rerun the check, and submit the CLI tests.
 Chapter 8 is **Feedback Loops**.
+Study guide: [CH8: Feedback Loops](chapters/feedback-loops.md).
 
 **What changed:** `sloperator/evaluator/interpreter.py` now flips booleans and rejects
 non-booleans with a SlopLang runtime error. `tests/test_evaluator.py` covers the exact
