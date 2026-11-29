@@ -1,5 +1,7 @@
 # Token Economics — study guide
 
+[← Study guides](README.md) · [Lesson log](../README.md)
+
 > Context is a backpack you pay to carry on every model call: pack what the next task needs,
 > not everything you have ever learned.
 

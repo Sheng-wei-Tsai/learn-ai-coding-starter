@@ -1,5 +1,7 @@
 # CH8: Feedback Loops
 
+[← Study guides](README.md) · [Lesson log](../README.md)
+
 > Give the agent a dashboard, not just a destination: fast, precise checks let it
 > steer toward the goal without asking you at every turn.
 

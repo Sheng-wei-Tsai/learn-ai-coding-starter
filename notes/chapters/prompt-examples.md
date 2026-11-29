@@ -1,5 +1,7 @@
 # Prompt Examples — study guide
 
+[← Study guides](README.md) · [Lesson log](../README.md)
+
 > A weak prompt isn't badly worded, it's **under-specified** — and every fix in this chapter is one
 > added sentence that hands over knowledge only you have.
 

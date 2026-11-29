@@ -1,5 +1,7 @@
 # The Prompt Box — study guide
 
+[← Study guides](README.md) · [Lesson log](../README.md)
+
 > One box, four jobs: **compose, attach, dispatch, bypass.** Everything else is an escape hatch.
 
 Companion to the lesson notes in [`../README.md`](../README.md). Written to be re-read, not

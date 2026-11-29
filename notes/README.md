@@ -1,14 +1,32 @@
 # Course Notes
 
-Notes and key takeaways from Boot.dev's **Learn AI Coding** course, kept newest-first.
-Each entry records what the lesson asked, what changed in this repo, and what to remember.
+Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
+
+## Start here
+
+- **Review a topic:** open the [study guide index](chapters/README.md).
+- **Find a completed lesson:** use the chapter links below.
+- **Latest lesson:** [8.1 — Feedback Loops](#chapter-8).
+
+## Lesson log
+
+Sorted by chapter and lesson number, **newest first**. Each entry includes the
+assignment, repository changes, English takeaways, and a short 中文摘要.
+Only recorded lessons are listed; gaps in numbering are intentional.
+
+- [Chapter 8 — Feedback Loops](#chapter-8) · 8.1
+- [Chapter 7](#chapter-7) · 7.2–7.1
+- [Chapter 6](#chapter-6) · 6.12–6.2
+- [Chapter 5 — Agents](#chapter-5) · 5.6–5.2
+- [Chapter 4](#chapter-4) · 4.8–4.1
+- [Chapter 3](#chapter-3) · 3.6–3.5
 
 Workflow: after every passing lesson run, a new section is added here and pushed.
 See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
-Chapter study guides (mental models, cheat sheets, self-tests) live in [`chapters/`](chapters/).
-
 ---
+
+<a id="chapter-8"></a>
 
 ## 8.1 — Feedback Loops · 2026-11-29 · +408 XP
 
@@ -50,6 +68,8 @@ The resubmission passed all four steps and awarded 408 XP.
 獲得 408 XP。不能只確認替代指令成功，還要驗證實際提交使用的指令。
 
 ---
+
+<a id="chapter-7"></a>
 
 ## 7.2 — Rule Precedence · 2026-11-28 · +207 XP
 
@@ -106,6 +126,8 @@ formatting, lint, and type checks passed.
 補上單項測試指令、執行入口及日誌路徑，並保留課程提交流程。課程檢查通過，獲得 207 XP。
 
 ---
+
+<a id="chapter-6"></a>
 
 ## 6.12 — Secrets in Context · 2026-11-28 · +138 XP
 
@@ -410,6 +432,8 @@ OpenCode 右侧 Context 区显示 token 用量及占上限的百分比。提示�
 
 ---
 
+<a id="chapter-5"></a>
+
 ## 5.6 — Task Permissions · 2026-11-23 · +132 XP
 
 **What the lesson asked:** add a project-level permission rule that denies the `subagent` action for
@@ -615,6 +639,8 @@ value to `0.1`. Then start a fresh session, ask for five more slogans, and compa
 比采样参数更能决定输出。温度是方差旋钮，不是质量旋钮。
 
 ---
+
+<a id="chapter-4"></a>
 
 ## 4.8 — Speech to Text · 2026-11-20 · +128 XP
 
@@ -830,6 +856,8 @@ letter `t`, then prove it with tests.
 所以以文档为准。用 `od -c` 确认输出的是真正的制表符，并补充了覆盖四种转义的词法测试。
 
 ---
+
+<a id="chapter-3"></a>
 
 ## 3.6 — Tool Permissions · 2026-11-17 · +124 XP
 

@@ -1,5 +1,7 @@
 # Agents — study guide
 
+[← Study guides](README.md) · [Lesson log](../README.md)
+
 > An agent is a **job description plus a badge**: what it's here to do, who you hired for it, what
 > it's allowed to touch, and how long it may work before checking in.
 
