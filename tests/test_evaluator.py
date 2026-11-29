@@ -50,6 +50,44 @@ def test_equality_never_coerces(expression: str, expected: str):
     assert run(source) == f"{expected}\n"
 
 
+def test_boolean_negation():
+    assert run("hallucinate(!✅, !❌, !!✅)✨") == "❌ ✅ ✅\n"
+
+
+@pytest.mark.parametrize(
+    ("expression", "expected"),
+    [
+        ("!!❌", "❌"),
+        ("!!!✅", "❌"),
+        ("!❌ == ✅", "✅"),
+        ("!❌ && ❌", "❌"),
+        ("!(1 < 2)", "❌"),
+        ("!boolean()", "❌"),
+    ],
+)
+def test_boolean_negation_precedence(expression: str, expected: str):
+    source = f"clanker boolean() {{ ship ✅✨ }}\nhallucinate({expression})✨"
+    assert run(source) == f"{expected}\n"
+
+
+@pytest.mark.parametrize(
+    ("expression", "type_name"),
+    [
+        ("0", "number"),
+        ("1", "number"),
+        ("“”", "string"),
+        ("“hello”", "string"),
+        ("nothing()", "nil"),
+        ("nothing", "clanker"),
+    ],
+)
+def test_boolean_negation_rejects_non_booleans(expression: str, type_name: str):
+    source = f"clanker nothing() {{ }}\nhallucinate(!{expression})✨"
+    assert fails(source) == (
+        f"SlopLang runtime error at line 2: operand of unary '!' must be a boolean, got {type_name}"
+    )
+
+
 def test_short_circuit_skips_right_operand():
     assert run("hallucinate(❌ && 1 / 0 == 0)✨\nhallucinate(✅ || 1 / 0 == 0)✨") == "❌\n✅\n"
 

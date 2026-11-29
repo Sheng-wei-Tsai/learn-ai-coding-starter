@@ -38,3 +38,11 @@
 - Keep it readable in one sitting: thesis and mental model, command/rule cheat sheet,
   tricky details and repo pitfalls, spaced review and active-recall questions with hidden
   answers, short 中文摘要, and mnemonic.
+
+## Course notes
+
+After every passing Boot.dev lesson, update `notes/README.md` newest-first with
+the lesson number, title, date, known XP, assignment, changes, English takeaways,
+and a short 中文摘要. Keep notes current without waiting for a reminder.
+Commit and push the lesson's changes and notes to `origin main`; do not include
+unrelated working-tree edits. If a check fails, fix and rerun it before recording success.

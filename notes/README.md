@@ -10,6 +10,46 @@ Chapter study guides (mental models, cheat sheets, self-tests) live in [`chapter
 
 ---
 
+## 8.1 — Feedback Loops · 2026-11-29 · +408 XP
+
+**What the lesson asked:** Add boolean-only unary `!`, tests, and a spec update.
+Run Ruff formatting, fix any formatting issues, rerun the check, and submit the CLI tests.
+Chapter 8 is **Feedback Loops**.
+
+**What changed:** `sloperator/evaluator/interpreter.py` now flips booleans and rejects
+non-booleans with a SlopLang runtime error. `tests/test_evaluator.py` covers the exact
+`hallucinate(!✅, !❌, !!✅)✨` output (`❌ ✅ ✅`), repeated negation, precedence,
+and invalid types. `docs/spec.md` documents the operator, precedence, and grammar.
+Ruff reformatted one test; the repeated formatting check passed. All 156 tests,
+lint, and type checks passed. Boot.dev initially could not launch pytest because
+`.venv/bin/pytest` referenced the project's old directory. Running
+`uv sync --group dev --reinstall-package pytest` repaired the launcher.
+The resubmission passed all four steps and awarded 408 XP.
+
+**Key takeaways**
+
+- The loop is **attempt a change → run a check → inspect results → repeat**.
+  Keep checks fast, accurate, and automated so agents can correct themselves.
+- Good checks catch bad changes before more work builds on them and give precise
+  failure details. Tests, formatters, linters, type checkers, and compilers provide
+  different kinds of feedback; one passing check does not replace the others.
+- Do not stop at reporting a fixable failure. Apply the correction and rerun the
+  failing check, then verify the complete assignment.
+- Match the actual submission command. `python -m pytest` passed, but that did not
+  prove `uv run pytest -q` worked; its relocated virtual-environment launcher was broken.
+- The lexer and parser already supported `!`; inspecting the existing path kept
+  the implementation focused on the evaluator.
+
+**中文摘要**
+
+第八章的核心是「修改 → 執行檢查 → 閱讀結果 → 重複」。
+快速、準確且自動化的測試、格式器、lint 與型別檢查，能讓 agent 根據明確的錯誤自行修正。
+本課新增只接受布林值的 `!`、回歸測試與規格更新，修正格式後再次驗證。
+提交時發現 pytest 啟動器仍指向搬移前的目錄，重新安裝 pytest 後四項課程檢查全數通過，
+獲得 408 XP。不能只確認替代指令成功，還要驗證實際提交使用的指令。
+
+---
+
 ## 7.2 — Rule Precedence · 2026-11-28 · +207 XP
 
 **What the lesson asked:** Add parser-specific rules for grammar methods and
