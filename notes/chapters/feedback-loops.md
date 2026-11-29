@@ -55,6 +55,30 @@ negation, precedence, and invalid operand types. `docs/spec.md` records the cont
 - **Assuming a local commit is published:** confirm the push succeeds before
   saying the notes are on GitHub.
 
+## Lesson 8.2: static typing
+
+Static analysis is a feedback loop that runs **before execution**:
+
+```mermaid
+flowchart LR
+    A["Edit interface"] --> B["Type checker reports mismatches"]
+    B --> C["Fix callers and callbacks"]
+    C --> D["Tests confirm behavior"]
+```
+
+It can flag incorrect arguments, return types, nonexistent fields, and downstream
+contract violations. For an agent, finding these early prevents a wrong assumption
+from spreading and consuming more time and tokens.
+
+In this repo, changing `Builtin.call` to accept `tuple[Value, ...]` produced two
+type errors. Those diagnostics identified the callback annotation and the place
+where the interpreter passed a list. After fixing both, tests confirmed that
+evaluated values and printed output were unchanged.
+
+**Remember:** Static checks enforce contracts; runtime tests verify behavior.
+Python annotations need a checker such as `ty`; they do not enforce tuple arguments
+at runtime by themselves.
+
 ## Retention plan
 
 - **Day 1:** explain the four-step loop without looking.

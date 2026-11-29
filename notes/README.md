@@ -6,7 +6,7 @@ Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
 
 - **Review a topic:** open the [study guide index](chapters/README.md).
 - **Find a completed lesson:** use the chapter links below.
-- **Latest lesson:** [8.1 — Feedback Loops](#chapter-8).
+- **Latest lesson:** [8.2 — Static Typing](#chapter-8).
 
 ## Lesson log
 
@@ -18,7 +18,7 @@ Only recorded lessons are listed; gaps in numbering are intentional.
 sentence, then try explaining the idea without looking. Diagrams render on GitHub;
 no image downloads or plugins are required.
 
-- [Chapter 8 — Feedback Loops](#chapter-8) · 8.1
+- [Chapter 8 — Feedback Loops](#chapter-8) · 8.2–8.1
 - [Chapter 7](#chapter-7) · 7.2–7.1
 - [Chapter 6](#chapter-6) · 6.12–6.2
 - [Chapter 5 — Agents](#chapter-5) · 5.6–5.2
@@ -31,6 +31,63 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 ---
 
 <a id="chapter-8"></a>
+
+## 8.2 — Static Typing · 2026-11-29 · +139 XP
+
+```mermaid
+flowchart LR
+    A["Change a type contract"] --> B["Run type checker"]
+    B --> C["Fix affected code"]
+    C --> D["Test runtime behavior"]
+```
+
+**Remember:** Types catch broken contracts before execution; tests confirm behavior. /
+型別先抓契約錯誤，測試再確認執行行為。
+
+**What the lesson asked:** Change built-in callbacks from a Python list of evaluated
+arguments to a tuple, use the type checker to find affected code, and preserve
+SlopLang's output. The lesson frames static typing as fast feedback for AI agents.
+
+**What changed:**
+
+- `sloperator/evaluator/values.py` — `Builtin.call` now has the callback contract
+  `Callable[[tuple[Value, ...], int], Value]`.
+- The first `uv run ty check` identified two mismatches: the list passed at the
+  built-in call site and `hallucinate`'s list-typed callback parameter.
+- `sloperator/evaluator/interpreter.py` — converts evaluated arguments to a tuple
+  at the built-in boundary and updates `hallucinate`'s annotation. User-defined
+  function calls still use their existing internal list.
+- `tests/test_evaluator.py` — verifies that built-ins receive `(3, True)` and `()`,
+  and that the example's exact stdout remains `"3 ✅\n\n"`.
+- Validation in the project working tree: 158 tests, type checking, Ruff formatting,
+  and lint passed. All three submitted Boot.dev checks passed, awarding 139 XP.
+
+**Key takeaways**
+
+- Static analysis can catch wrong argument types, wrong return types, missing
+  fields, and downstream interface mismatches without executing the program.
+- For AI coding, short feedback loops prevent a mistaken assumption from spreading
+  across files, reducing rework, time, and token cost.
+- Start by changing the contract, then let the type checker identify affected
+  code. Here, its two precise diagnostics guided two small fixes.
+- A tuple prevents callbacks from adding, removing, or replacing argument slots.
+  It does not make every object referenced by a tuple deeply immutable.
+- Arguments are already values when a built-in receives them: `1 + 2` becomes
+  `3`, not source text. An empty call receives an empty tuple.
+- Passing type checks is not proof of correct output. Keep behavioral tests:
+  the example prints `3 ✅`, then a blank line.
+- Python remains dynamically typed at runtime; its annotations plus `ty` provide
+  static analysis. The lesson's Rust comment is an aside, not a reason to rewrite
+  this project.
+
+**中文摘要**
+
+靜態型別是 agent 的快速護欄：不必執行程式，就能發現參數、回傳值、欄位與介面契約的錯誤，
+避免錯誤假設擴散到多個檔案，浪費時間與 token。本課先把內建函式的參數契約改成 tuple，
+型別檢查立即指出兩個不相容的位置，再依診斷修正。tuple 禁止新增、刪除或替換參數欄位，
+但不代表深層不可變。實際輸出仍為 `3 ✅` 加一個空白行；三項課程檢查全數通過，獲得 139 XP。
+
+---
 
 ## 8.1 — Feedback Loops · 2026-11-29 · +408 XP
 

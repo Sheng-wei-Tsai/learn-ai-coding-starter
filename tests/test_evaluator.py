@@ -1,5 +1,7 @@
 import pytest
 
+from sloperator.evaluator.interpreter import Interpreter
+from sloperator.evaluator.values import Value
 from sloperator.runner import run_source
 
 
@@ -248,6 +250,25 @@ def test_hallucinate_returns_nil_with_zero_or_multiple_arguments():
     assert run("hallucinate(hallucinate())✨\nhallucinate(hallucinate(1, 2))✨") == (
         "\nnil\n1 2\nnil\n"
     )
+
+
+def test_hallucinate_prints_evaluated_arguments_and_a_blank_line():
+    result = run_source("hallucinate(1 + 2, ✅)✨\nhallucinate()✨")
+    assert (result.stdout, result.stderr, result.exit_code) == ("3 ✅\n\n", "", 0)
+
+
+def test_builtins_receive_evaluated_arguments_as_tuples(monkeypatch: pytest.MonkeyPatch):
+    received: list[tuple[Value, ...]] = []
+    original = Interpreter.hallucinate
+
+    def capture(self: Interpreter, arguments: tuple[Value, ...], line: int) -> Value:
+        assert isinstance(arguments, tuple)
+        received.append(arguments)
+        return original(self, arguments, line)
+
+    monkeypatch.setattr(Interpreter, "hallucinate", capture)
+    assert run("hallucinate(1 + 2, ✅)✨\nhallucinate()✨") == "3 ✅\n\n"
+    assert received == [(3, True), ()]
 
 
 def test_variation_selector_after_emoji_is_accepted():
