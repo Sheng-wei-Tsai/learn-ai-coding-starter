@@ -6,7 +6,7 @@ Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
 
 - **Review a topic:** open the [study guide index](chapters/README.md).
 - **Find a completed lesson:** use the chapter links below.
-- **Latest lesson:** [8.3 — Automatic Formatting](#chapter-8).
+- **Latest lesson:** [8.4 — Tests](#chapter-8).
 
 ## Lesson log
 
@@ -18,7 +18,7 @@ Only recorded lessons are listed; gaps in numbering are intentional.
 sentence, then try explaining the idea without looking. Diagrams render on GitHub;
 no image downloads or plugins are required.
 
-- [Chapter 8 — Feedback Loops](#chapter-8) · 8.3–8.1
+- [Chapter 8 — Feedback Loops](#chapter-8) · 8.4–8.1
 - [Chapter 7](#chapter-7) · 7.2–7.1
 - [Chapter 6](#chapter-6) · 6.12–6.2
 - [Chapter 5 — Agents](#chapter-5) · 5.6–5.2
@@ -31,6 +31,65 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 ---
 
 <a id="chapter-8"></a>
+
+## 8.4 — Tests · 2026-11-30 · +140 XP
+
+```mermaid
+flowchart LR
+    A["Write regression test"] --> B["See it fail"]
+    B --> C["Fix the cause"]
+    C --> D["Rerun test and full suite"]
+```
+
+**Remember:** See the test catch the bug before trusting the fix. /
+先看測試抓到錯誤，再確認修正有效。
+
+**What the lesson asked:** Add a test proving that `ralph ❌` never executes its
+body. Run it and show the failure before changing the interpreter, then fix the
+loop and rerun the tests.
+
+**What changed:** The new `tests/test_loops.py` runs the example through
+`run_source()` and checks empty stdout, empty stderr, and exit code `0`.
+Before the fix, it failed with actual stdout `'never\n'` instead of `''`.
+`sloperator/evaluator/interpreter.py` executed the body unconditionally before
+checking the condition. Removing that one execution restores the documented
+check-before-each-iteration behavior.
+The focused test then passed. All 162 tests in the project working tree,
+Ruff formatting, lint, and type checks passed. Boot.dev passed all three checks,
+awarding 140 XP.
+
+**Key takeaways**
+
+- A failing regression test proves the test detects the reported bug. A test
+  written only after the fix might pass without protecting the intended behavior.
+- Show the actual failure before editing implementation code. Here, successful
+  exit and empty stderr were not enough: exact stdout exposed the extra iteration.
+- Fix the cause, not the symptom. Suppressing output would hide the bug;
+  checking the condition before executing the body prevents every body side effect.
+- Rerun the focused test for quick feedback, then the full suite to catch
+  unintended effects on existing loops and functions.
+- This restores the existing spec, rather than introducing new language behavior.
+- Linters and type checks check structural properties; tests check the behavior
+  you expect. Passing one kind of check does not replace the others.
+- Unit tests give fast, local feedback. Integration tests exercise realistic
+  interactions across components. This regression uses the public runner to
+  cover the lexer, parser, and interpreter together.
+- Repeatedly fixing one bug while creating another can signal thin coverage or
+  a slow test loop. Fast full-suite commands such as `pytest` or `go test ./...`
+  help agents self-correct; this project uses `uv run pytest -q`.
+
+**中文摘要**
+
+先新增回歸測試，確認初始條件為假的迴圈完全不執行，再修改實作。
+測試先失敗，顯示實際輸出為 `never\n`，證明它確實抓到了錯誤。
+原因是直譯器在檢查條件前無條件執行一次迴圈內容；移除該行後，
+單項測試與完整測試皆通過。重點是修正執行順序，而不是隱藏輸出。
+三項課程檢查全數通過，獲得 140 XP。
+Lint 與型別檢查偏向結構正確性，測試則驗證實際行為；單元測試追求快速、局部的回饋，
+整合測試驗證元件之間的配合。若修一個 bug 又產生另一個，要檢查覆蓋率是否不足，
+或測試迴圈是否太慢，並維持能快速反覆執行的完整測試指令。
+
+---
 
 ## 8.3 — Automatic Formatting · 2026-11-30 · +408 XP
 

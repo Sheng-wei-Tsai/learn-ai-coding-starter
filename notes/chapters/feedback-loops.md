@@ -106,6 +106,37 @@ The agent ran the formatter after editing without a second reminder.
 
 **Remember:** Automate style decisions; spend review attention on behavior.
 
+## Lesson 8.4: tests before fixes
+
+```mermaid
+flowchart LR
+    A["Expected behavior"] --> B["Failing test"]
+    B --> C["Small implementation fix"]
+    C --> D["Passing test and full suite"]
+```
+
+The test for `ralph ❌` expected no output but initially received `never` plus a
+newline. Seeing that failure before touching the interpreter established that
+the regression test actually detected the bug.
+
+The interpreter ran the body once before checking the condition. Removing that
+unconditional execution fixed the cause, including any unwanted side effects,
+not merely the printed symptom. No language-spec change was needed.
+
+**Remember:** First prove the bug with a test; then prove the fix with the same test.
+Check exact output as well as stderr and exit status.
+
+Linters and type checkers examine structural properties. Tests verify expected
+behavior. Use both:
+
+- **Unit tests:** fast, local correctness checks.
+- **Integration tests:** realistic behavior across interacting components.
+
+This runner-level regression covers lexing, parsing, and interpretation together.
+If fixes keep causing other failures, examine coverage and feedback speed.
+An agent that can quickly rerun `pytest` or `go test ./...` has a better chance
+of catching and correcting regressions before building on them.
+
 ## Retention plan
 
 - **Day 1:** explain the four-step loop without looking.
