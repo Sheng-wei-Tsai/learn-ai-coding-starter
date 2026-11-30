@@ -6,7 +6,7 @@ Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
 
 - **Review a topic:** open the [study guide index](chapters/README.md).
 - **Find a completed lesson:** use the chapter links below.
-- **Latest lesson:** [8.2 — Static Typing](#chapter-8).
+- **Latest lesson:** [8.3 — Automatic Formatting](#chapter-8).
 
 ## Lesson log
 
@@ -18,7 +18,7 @@ Only recorded lessons are listed; gaps in numbering are intentional.
 sentence, then try explaining the idea without looking. Diagrams render on GitHub;
 no image downloads or plugins are required.
 
-- [Chapter 8 — Feedback Loops](#chapter-8) · 8.2–8.1
+- [Chapter 8 — Feedback Loops](#chapter-8) · 8.3–8.1
 - [Chapter 7](#chapter-7) · 7.2–7.1
 - [Chapter 6](#chapter-6) · 6.12–6.2
 - [Chapter 5 — Agents](#chapter-5) · 5.6–5.2
@@ -31,6 +31,59 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 ---
 
 <a id="chapter-8"></a>
+
+## 8.3 — Automatic Formatting · 2026-11-30 · +408 XP
+
+```mermaid
+flowchart LR
+    A["Finish logic edits"] --> B["Run formatter once"]
+    B --> C["Check formatting"]
+    C --> D["Run tests"]
+```
+
+**Remember:** Finish the logic, then let the formatter handle style. /
+先完成邏輯，再讓格式器統一風格。
+
+**What the lesson asked:** Add an `AGENTS.md` rule to run the Ruff formatter after
+any code changes, then add string-addition tests and observe whether the agent
+formats the code without another reminder.
+
+**What changed:** `AGENTS.md` now requires `uv run ruff format` after code edits,
+followed by `uv run ruff format --check`. The new `tests/test_string_addition.py`
+uses three parametrized cases to confirm that adding an empty string on either
+side preserves `slop`, and joining `café` with `✨` prints `café✨`.
+Every case checks stdout, stderr, and the exit code through `run_source()`.
+The formatter ran immediately after the edit, without a second prompt, and
+reported no changes needed. In the project working tree, all 161 tests,
+formatting, lint, and type checks passed. All three Boot.dev checks passed,
+awarding 408 XP.
+
+**Key takeaways**
+
+- Strict formatters remove decisions about indentation, trailing commas, and
+  line length. That saves agent tokens and keeps formatting consistent.
+- Finish the logic changes first; format as a final cleanup step rather than
+  repeatedly formatting while the implementation is still changing.
+- Examples from the lesson: `oxfmt` for JavaScript/TypeScript and other formats,
+  `ruff` for Python, and `gofmt` for Go. This project uses Ruff.
+- Put recurring workflow steps in project rules so new tasks do not depend on
+  the user remembering to request them.
+- `ruff format` applies formatting; `ruff format --check` only verifies it.
+  Run the formatter first, then the check to confirm the result.
+- A formatter handles layout, not correctness. Keep tests for actual behavior.
+- Empty strings are an identity for string concatenation on either side.
+  Include Unicode and emoji to check more than plain ASCII text.
+- No interpreter change was needed: these tests pin existing behavior.
+
+**中文摘要**
+
+本課把「完成邏輯修改後，最後執行 Ruff 格式化，再檢查格式」寫入 `AGENTS.md`，
+避免在編輯途中反覆格式化而拖慢進度。格式器統一縮排、逗號與行長，節省 token，
+也讓風格一致，不必每次由使用者提醒。新增三個字串相加測試，
+確認左右兩邊加空字串皆不改變原字串，且重音字母與 emoji 能正確串接。
+Agent 在編輯後立即執行格式器，不需再次提醒；三項課程檢查全數通過，獲得 408 XP。
+
+---
 
 ## 8.2 — Static Typing · 2026-11-29 · +139 XP
 

@@ -79,6 +79,33 @@ evaluated values and printed output were unchanged.
 Python annotations need a checker such as `ty`; they do not enforce tuple arguments
 at runtime by themselves.
 
+## Lesson 8.3: automatic formatting
+
+Make formatting part of the default workflow rather than a request to remember:
+
+```mermaid
+flowchart LR
+    A["Finish logic edits"] --> B["Format once"]
+    B --> C["Check formatting"]
+    C --> D["Verify behavior with tests"]
+```
+
+`uv run ruff format` writes formatting changes.
+`uv run ruff format --check` reports whether formatting is already clean.
+Neither proves that the program works. Run formatting as a final cleanup step,
+after the logic changes are finished, instead of repeatedly during implementation.
+
+Strict formatting saves tokens otherwise spent choosing indentation, commas, and
+line lengths, and keeps agent output consistent. The lesson's examples are `oxfmt`
+for JavaScript/TypeScript and other formats, `ruff` for Python, and `gofmt` for Go.
+If the agent skips formatting, steer its default workflow with `AGENTS.md`.
+
+The exercise added three string-concatenation tests: empty strings on the left
+and right preserve the other string, and Unicode plus emoji joins correctly.
+The agent ran the formatter after editing without a second reminder.
+
+**Remember:** Automate style decisions; spend review attention on behavior.
+
 ## Retention plan
 
 - **Day 1:** explain the four-step loop without looking.

@@ -2,6 +2,9 @@
 
 ## Run and verify
 
+After any code changes, finish all logic edits before running `uv run ruff format`
+as a final cleanup step, then run `uv run ruff format --check` to confirm formatting is clean.
+
 - Use `uv` from the repo root; `.python-version` pins Python 3.13.
   `uv.lock` is Git-tracked but excluded from ordinary search by `.ignore`.
 - Run: `uv run sloperator.py examples/hello.slop`. Insert `--check` before the filename to tokenize and parse without evaluating.
