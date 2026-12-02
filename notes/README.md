@@ -32,6 +32,52 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
 <a id="chapter-8"></a>
 
+## 9.1 — Skills · 2026-12-02 · +412 XP
+
+**What the lesson asked:** Add `uv run ty check` as a fourth check to the
+`validate` skill, after the tests, formatting check, and linter, and update the
+skill's description to mention type checking. Then invoke the skill and confirm
+all four checks run.
+
+**What changed:** `.agents/skills/validate/SKILL.md` now lists `uv run ty check`
+as step 4 and its frontmatter description reads "tests, formatting check, linter,
+and type checking". Invoking `@validate` ran all four checks clean: 162 tests
+passed, 44 files already formatted, Ruff lint passed, and ty passed. Both Boot.dev
+steps passed on the first run, awarding 180 lesson XP plus 32 streak XP and a
+200 XP daily bonus.
+
+**Key takeaways**
+
+- A skill is mostly a reusable prompt: a directory with a Markdown file and
+  optional assets such as scripts or resources.
+- Skills fill the gap between retyping a long prompt and putting everything in
+  `AGENTS.md`. They are prompts you reuse often, but not in every session.
+- An agent can load a skill automatically or you can invoke it manually, so the
+  same instructions stay available without costing context every session.
+- Keep the skill's description accurate: it is what the agent matches against
+  when deciding whether to load the skill.
+
+```mermaid
+flowchart LR
+    A[Repeated prompt] --> B{Every session?}
+    B -- yes --> C[AGENTS.md]
+    B -- no --> D[Skill directory]
+    D --> E[SKILL.md + assets]
+    E --> F[Auto or manual load]
+```
+
+**Remember:** Put always-on rules in `AGENTS.md` and reusable, occasional
+prompts in skills. / 常駐規則放進 `AGENTS.md`，可重複但非每次都用的提示放進 skill。
+
+**中文摘要**
+
+Skill 本質上就是可重複使用的提示，以目錄形式存放 Markdown 檔與選用的腳本或資源。
+它介於「每次重打長提示」與「把所有指令塞進 `AGENTS.md`」之間：常用但非每次都需要。
+本課在 `validate` skill 加入第四項 `uv run ty check`，並更新描述提及型別檢查；
+實際呼叫後四項檢查全數通過（162 個測試、格式、lint、型別檢查），獲得 412 XP。
+
+---
+
 ## 8.4 — Tests · 2026-11-30 · +140 XP
 
 ```mermaid
@@ -200,6 +246,7 @@ SlopLang's output. The lesson frames static typing as fast feedback for AI agent
 但不代表深層不可變。實際輸出仍為 `3 ✅` 加一個空白行；三項課程檢查全數通過，獲得 139 XP。
 
 ---
+
 
 ## 8.1 — Feedback Loops · 2026-11-29 · +408 XP
 
@@ -419,6 +466,15 @@ Boot.dev passed the restored-test check and awarded 138 XP.
 
 **Key takeaways**
 
+- `/undo` rolls back the last model response. OpenCode can also restore files
+  changed by that response if it captured a matching filesystem snapshot.
+- `/redo` restores the conversation and files after an undo. Use it before sending
+  a new prompt, which makes the undo permanent.
+- Snapshots require a Git repository and are best effort. They can't reliably
+  reverse database writes, changes outside the repo, effects on running processes,
+  or network operations. Keep using Git and backups.
+- If a bad prompt led to a bad response, undoing and rephrasing can be quicker than
+  trying to correct course in the same conversation.
 - Verify undo and redo against the working tree: check that the file is gone
   after undo and rerun the test after redo.
 - Checking the runtime diagnostic as well as the exit code confirms that unary
@@ -428,6 +484,8 @@ Boot.dev passed the restored-test check and awarded 138 XP.
 
 本課新增回歸測試，確認一元負號會拒絕兩種布林值並回報預期的執行錯誤。
 復原後確認測試檔已移除，重做後兩個案例皆通過，課程獲得 138 XP。
+`/undo` 會回退上一則模型回覆，有對應快照時也能還原檔案；送出新提示後就不能再 `/redo`。
+快照需要 Git 儲存庫，無法可靠還原資料庫、儲存庫外的檔案變更、程序或網路操作。
 
 ---
 
@@ -451,9 +509,10 @@ The Boot.dev submission passed and awarded 336 XP.
 
 **Key takeaways**
 
-- `keep.tokens` controls how much recent conversation stays alongside the summary.
-- `buffer` is the amount of context to leave free; a larger buffer triggers
-  automatic compaction earlier.
+- `auto` defaults to `true`; the lesson recommends leaving it enabled.
+- `keep.tokens` is the approximate number of recent tokens kept alongside the summary.
+- `buffer` is the number of tokens to leave free below the model's context limit.
+  A larger buffer can trigger automatic compaction earlier.
 
 **中文摘要**
 
