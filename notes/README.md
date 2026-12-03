@@ -32,6 +32,58 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
 <a id="chapter-8"></a>
 
+## 9.2 — Writing Skills · 2026-12-03 · +344 XP
+
+**What the lesson asked:** Create a `create-test-program` skill that, given a
+language feature, reads `docs/spec.md`, writes an example in `examples/`, and adds
+an exact-output test in `tests/test_example_outputs.py`. Then invoke it to build
+`examples/equality.slop` comparing `1 == 1`, `1 == “1”`, and `✅ == 1`.
+
+**What changed:** `.agents/skills/create-test-program/SKILL.md` defines the
+workflow: read the spec, write a short example, run it to capture real output,
+add an exact-stdout test, and run that test. `examples/equality.slop` prints
+`✅`, `❌`, `❌`, matching the spec's rule that different types are never equal.
+`tests/test_example_outputs.py` asserts that exact stdout. The skill's first
+template passed a path to `run_source()`, which takes source text; the test failed
+with `TypeError: object of type 'PosixPath' has no len()`, so the template now
+reads the file first. All three Boot.dev steps passed, awarding 120 lesson XP
+plus 24 streak XP and a 200 XP daily bonus.
+
+**Key takeaways**
+
+- A skill needs discovery metadata: a `name` and a `description` that says when
+  to use it. The agent matches on the description, so vague wording means the
+  skill never loads.
+- Write the workflow as ordered steps with a concrete template. The template is
+  the part that gets copied, so a wrong call signature there produces broken code
+  every time the skill runs.
+- Encode the non-obvious rules explicitly: assert exact output, never guess the
+  expected value, and stop when the spec doesn't define the feature.
+- Test the skill by invoking it. Reading it is not enough; running it surfaced
+  the `run_source()` bug immediately.
+
+```mermaid
+flowchart LR
+    A[Feature request] --> B[Read docs/spec.md]
+    B --> C[Write examples/feature.slop]
+    C --> D[Run it, capture real output]
+    D --> E[Add exact-output test]
+    E --> F[Run the test]
+```
+
+**Remember:** A skill is a prompt with a workflow and a template, so test it by
+running it, not by reading it. / Skill 是可重複使用的提示加流程與範本，要用「實際執行」來驗證，而不是只讀一遍。
+
+**中文摘要**
+
+本課建立 `create-test-program` skill：給定語言特性，先讀 `docs/spec.md`，
+在 `examples/` 寫範例，再於 `tests/test_example_outputs.py` 加入精確輸出的測試。
+用它產生 `examples/equality.slop`，輸出 `✅`、`❌`、`❌`，符合規格中「不同型別不相等」。
+範本原本把路徑傳給只接受原始碼字串的 `run_source()`，測試因此失敗，修正為先讀檔再傳入。
+三項課程檢查全數通過，獲得 344 XP。
+
+---
+
 ## 9.1 — Skills · 2026-12-02 · +412 XP
 
 **What the lesson asked:** Add `uv run ty check` as a fourth check to the
