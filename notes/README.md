@@ -32,6 +32,54 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
 <a id="chapter-8"></a>
 
+## 9.4 — Skill Permissions · 2026-12-04 · +344 XP
+
+**What the lesson asked:** Make OpenCode require approval before loading the
+`create-test-program` skill, then confirm the approval request appears when a new
+session tries to use it.
+
+**What changed:** `opencode.jsonc` gained a skill permission rule:
+
+```jsonc
+{ "action": "skill", "resource": "create-test-program", "effect": "ask" }
+```
+
+A background session then invoked the skill to review `examples/equality.slop`
+and `test_equality_output`; the review found both compliant and the program's
+output matched the asserted string exactly. The Boot.dev check passed, awarding
+120 lesson XP plus 24 streak XP and a 200 XP daily bonus.
+
+**Key takeaways**
+
+- Skill permissions use the same `action`/`resource`/`effect` shape as tool
+  permissions. The action is `skill` and the resource is the skill ID.
+- `allow` loads immediately, `ask` prompts first, and `deny` hides the skill from
+  the agent entirely, so it cannot even see that it exists.
+- Rules are ordered and the last match wins, so a broad rule plus narrow
+  exceptions is the usual pattern: allow `*`, then deny or ask for specific IDs.
+- Per-agent rules go under `agents.<id>.permissions` and are appended after the
+  global rules rather than replacing them.
+
+```mermaid
+flowchart LR
+    A[Agent wants a skill] --> B{Skill rule}
+    B -- allow --> C[Load immediately]
+    B -- ask --> D[Prompt the user]
+    B -- deny --> E[Hidden and inaccessible]
+```
+
+**Remember:** `deny` hides a skill completely while `ask` only gates loading it,
+and the last matching rule wins. / `deny` 會讓 skill 完全隱藏，`ask` 只是載入前詢問，且最後符合的規則生效。
+
+**中文摘要**
+
+Skill 權限與工具權限使用相同的 `action`/`resource`/`effect` 結構，action 為 `skill`，
+resource 是 skill ID。`allow` 直接載入、`ask` 先詢問、`deny` 則讓 agent 完全看不到該 skill。
+規則依序比對，最後符合者生效，因此常見做法是先允許 `*`，再針對特定 ID 設 deny 或 ask。
+本課在 `opencode.jsonc` 為 `create-test-program` 加上 `ask` 規則，課程檢查通過，獲得 344 XP。
+
+---
+
 ## 9.2 — Writing Skills · 2026-12-03 · +344 XP
 
 **What the lesson asked:** Create a `create-test-program` skill that, given a
