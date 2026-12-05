@@ -32,6 +32,61 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
 <a id="chapter-8"></a>
 
+## 9.5 — Composable Skills · 2026-12-05 · +344 XP
+
+**What the lesson asked:** Create a `create-and-validate` skill that loads
+`create-test-program` and then `validate`, referencing those skills instead of
+copying their instructions. Invoke it to add `examples/short-circuit.slop`
+printing `❌ && 1 / 0 == 0` and `✅ || 1 / 0 == 0`.
+
+**What changed:** `.agents/skills/create-and-validate/SKILL.md` is three steps:
+follow `create-test-program`, follow `validate`, report results. Its rules say to
+stop if either skill is missing and never to skip validation.
+`examples/short-circuit.slop` prints `❌` then `✅`, proving the right operand
+never evaluates. `tests/test_example_outputs.py` gained
+`test_short_circuit_output` asserting `"❌\n✅\n"`.
+
+The first two submissions failed step 3 on a stale untracked
+`tests/test_comparisons.py`, which asserted `1 < 2 == ✅` prints `✅`. Under the
+current precedence that parses as `1 < (2 == ✅)` and is a runtime error. The test
+was rewritten to assert that error, plus a second test showing
+`(1 < 2) == ✅` prints `✅`. All 167 tests, formatting, lint, and type checks then
+passed, and the resubmission awarded 120 lesson XP plus 24 streak XP and a 200 XP
+daily bonus.
+
+**Key takeaways**
+
+- A composed skill should name the skills it depends on and let them own their
+  instructions. Duplicating steps means fixing the same bug in several places.
+- Delegation needs a failure rule: if a dependency is missing, stop and say so
+  rather than improvising its steps.
+- Composition does not remove the need to validate. The wrapper's last step is
+  still the full check suite.
+- A stale test can block an unrelated lesson. Fix the test's premise, not the
+  code, when the code matches the spec.
+
+```mermaid
+flowchart LR
+    A[create-and-validate] --> B[create-test-program]
+    B --> C[examples + exact-output test]
+    A --> D[validate]
+    D --> E[tests, format, lint, types]
+```
+
+**Remember:** Compose skills by referencing them, not by copying them, and keep
+the final validation step. / 組合 skill 時要「引用」而非「複製」，並保留最後的驗證步驟。
+
+**中文摘要**
+
+本課建立 `create-and-validate` skill，只寫三個步驟：先依 `create-test-program`
+建立範例與精確輸出測試，再依 `validate` 執行全部檢查，最後回報結果。
+`examples/short-circuit.slop` 輸出 `❌`、`✅`，證明右運算元不會被求值。
+前兩次提交因一個過時的 `tests/test_comparisons.py` 而失敗，該測試假設
+`1 < 2 == ✅` 會輸出 `✅`，但依現行優先順序會解析成 `1 < (2 == ✅)` 並產生執行錯誤。
+改寫測試後 167 個測試與格式、lint、型別檢查全數通過，獲得 344 XP。
+
+---
+
 ## 9.4 — Skill Permissions · 2026-12-04 · +344 XP
 
 **What the lesson asked:** Make OpenCode require approval before loading the
