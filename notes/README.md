@@ -32,6 +32,55 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
 <a id="chapter-8"></a>
 
+## 9.7 — Custom Commands · 2026-12-07 · +416 XP
+
+**What the lesson asked:** Create `.opencode/commands/commit.md`, a command that
+reviews the diff, stages and commits the project changes using `$ARGUMENTS` as the
+message, then runs `git pull --rebase origin main`. Invoke it with
+`/commit Add reusable project workflows.` and inspect the commit and rebase output.
+
+**What changed:** `.opencode/commands/commit.md` has frontmatter with a
+`description` and five steps: review `git status` and `git diff`, stage files
+explicitly, commit with `$ARGUMENTS`, rebase onto `origin/main`, and report the
+hash, files, and rebase result. It also says to stop on conflicts rather than
+resolving or force-pushing. Invoking it produced commit `55db9b9 Add reusable
+project workflows.` with one file changed, and the rebase reported the branch was
+already up to date. Both Boot.dev steps passed, awarding 180 lesson XP plus 36
+streak XP and a 200 XP daily bonus.
+
+**Key takeaways**
+
+- A custom command is a Markdown file in `.opencode/commands/`; its filename
+  becomes the slash command, and `$ARGUMENTS` receives the text after it.
+- Frontmatter `description` tells the agent when the command applies, the same way
+  a skill's description does.
+- Stage files explicitly instead of `git add -A` when the repo has untracked local
+  artifacts. `graphify-out/` is not gitignored here, so a blanket add would commit it.
+- `git pull --rebase` syncs but does not push. A command that ends there leaves the
+  commit local, so say so in the report.
+
+```mermaid
+flowchart LR
+    A["/commit message"] --> B[Review diff]
+    B --> C[Stage files]
+    C --> D[Commit with message]
+    D --> E[git pull --rebase]
+    E --> F[Report hash and result]
+```
+
+**Remember:** A command is a saved prompt with `$ARGUMENTS`, and `git pull
+--rebase` syncs without pushing. / 指令是帶 `$ARGUMENTS` 的存檔提示，而 `git pull --rebase` 只同步、不會推送。
+
+**中文摘要**
+
+自訂指令是 `.opencode/commands/` 下的 Markdown 檔，檔名即為斜線指令名稱，
+`$ARGUMENTS` 接收指令後的文字。本課建立 `commit.md`：先檢視 diff、明確指定要提交的檔案、
+以 `$ARGUMENTS` 作為訊息提交，最後執行 `git pull --rebase origin main`。
+實際執行產生提交 `55db9b9`，rebase 顯示分支已是最新。兩項課程檢查通過，獲得 416 XP。
+`git pull --rebase` 不會推送，因此提交仍留在本機。
+
+---
+
 ## 9.5 — Composable Skills · 2026-12-05 · +344 XP
 
 **What the lesson asked:** Create a `create-and-validate` skill that loads
