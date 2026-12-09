@@ -32,6 +32,56 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
 <a id="chapter-8"></a>
 
+## 9.8 — Dynamic Prompts · 2026-12-09 · +416 XP
+
+**What the lesson asked:** Create `.opencode/commands/playground.md` that takes a
+port via `$ARGUMENTS` (default 8080), injects the output of
+`lsof -nP -iTCP -sTCP:LISTEN` into the prompt, and checks for an existing
+Sloperator server before starting `uv run playground/server.py <port>` in the
+background. Invoke it twice and confirm the second run reuses the server.
+
+**What changed:** `.opencode/commands/playground.md` uses a `!`...`` block to
+inject the live listener list, with the port kept outside that block so the
+argument is never interpolated into a shell command. The first `/playground 8080`
+found no Python listener and started the server (PID 66316, HTTP 200). The second
+invocation's injected list showed that server on 8080, so it reused it instead of
+starting a duplicate; exactly one listener remained. Both Boot.dev steps passed,
+awarding 180 lesson XP plus 36 streak XP and a 200 XP daily bonus.
+
+**Key takeaways**
+
+- A `!`...`` block in a command runs a shell command and injects its output into
+  the prompt, so the agent reasons over live state instead of guessing.
+- Keep user arguments outside injection blocks. Interpolating `$ARGUMENTS` into a
+  shell command is an injection risk; pass it in prose and in the final command.
+- Injecting the listener list turns "is a server running?" from a guess into an
+  observation, which is what makes reuse reliable.
+- Give the command an explicit reuse rule and a "never kill without asking" rule,
+  so a second invocation is idempotent.
+
+```mermaid
+flowchart LR
+    A["/playground 8080"] --> B["Inject lsof output"]
+    B --> C{Server on port?}
+    C -- yes --> D[Reuse it]
+    C -- no --> E[Start in background]
+    D --> F[Report URL]
+    E --> F
+```
+
+**Remember:** Inject live state with `!`...`` so the agent observes instead of
+guessing, and keep `$ARGUMENTS` out of the shell block. / 用 `!`...`` 注入即時狀態讓 agent 觀察而非猜測，並把 `$ARGUMENTS` 放在 shell 區塊之外。
+
+**中文摘要**
+
+本課建立 `playground.md` 指令，以 `$ARGUMENTS` 接收連接埠（預設 8080），
+並用 `!`...`` 區塊注入 `lsof` 的即時監聽清單，讓 agent 依實際狀態判斷是否已有伺服器。
+連接埠刻意放在注入區塊之外，避免參數被拼進 shell 指令造成注入風險。
+第一次執行啟動伺服器（PID 66316，HTTP 200），第二次從注入清單看到伺服器已在 8080，
+因此直接沿用而未重複啟動。兩項課程檢查通過，獲得 416 XP。
+
+---
+
 ## 9.7 — Custom Commands · 2026-12-07 · +416 XP
 
 **What the lesson asked:** Create `.opencode/commands/commit.md`, a command that
