@@ -32,6 +32,60 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
 <a id="chapter-8"></a>
 
+## 10.2 — Configure MCP · 2026-12-10 · +520 XP
+
+**What the lesson asked:** Add a project-level remote MCP server named `context7`
+at `https://mcp.context7.com/mcp`, using its public rate-limited connection with
+no API-key header. Then use Context7 to look up how pytest runs the same test with
+different inputs via `parametrize`, and confirm the linked source describes it.
+
+**What changed:** `opencode.jsonc` gained an `mcp.servers.context7` entry with
+`type: "remote"` and the URL, and no `headers`, so it uses the public connection.
+The first submission failed because the entry was written as `mcp.context7` with
+`enabled: true`; the correct V2 shape nests servers under `mcp.servers` and uses
+`disabled` (default `false`) instead of `enabled`. After the fix both steps passed.
+Context7 resolved `/pytest-dev/pytest` and returned pytest's own
+`doc/en/how-to/parametrize.rst`, which shows one test function running three times
+from three `(input, expected)` tuples. The run awarded 180 lesson XP, 104 Boots
+Aura XP, 36 streak XP, and a 200 XP daily bonus.
+
+**Key takeaways**
+
+- V2 nests MCP servers under `mcp.servers`; server names do not sit directly under
+  `mcp`. The field is `disabled`, not `enabled`.
+- A remote server needs only `type` and `url`. Omit `headers` for a public,
+  rate-limited endpoint; add them only when the service requires a key.
+- Context7 answers cite the upstream source, so you can check the claim against
+  the library's own docs rather than trusting a summary.
+- `@pytest.mark.parametrize` runs one test function once per parameter tuple, and
+  the values appear in the test ID, such as `test_eval[6*9-42]`.
+
+```mermaid
+flowchart LR
+    A[opencode.jsonc] --> B["mcp.servers.context7"]
+    B --> C[type: remote]
+    B --> D[url: mcp.context7.com/mcp]
+    C --> E[Connected]
+    D --> E
+    E --> F[resolve-library-id]
+    F --> G[query-docs]
+```
+
+**Remember:** MCP servers live under `mcp.servers` and use `disabled`, not
+`enabled`. / MCP 伺服器放在 `mcp.servers` 之下，並使用 `disabled` 而非 `enabled`。
+
+**中文摘要**
+
+本課在 `opencode.jsonc` 加入專案層級的遠端 MCP 伺服器 `context7`，
+只設定 `type` 與 `url`，不帶 API key 標頭，使用公開的限流連線。
+第一次提交失敗，因為寫成 `mcp.context7` 並使用 `enabled: true`；
+V2 正確格式是放在 `mcp.servers` 之下，並以 `disabled`（預設 `false`）控制。
+修正後兩項檢查通過。接著用 Context7 查詢 pytest 的 `parametrize`，
+回傳 pytest 官方 `parametrize.rst`，說明同一個測試函式會依參數組執行多次。
+本次獲得 520 XP。
+
+---
+
 ## 9.8 — Dynamic Prompts · 2026-12-09 · +416 XP
 
 **What the lesson asked:** Create `.opencode/commands/playground.md` that takes a
