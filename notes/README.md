@@ -6,7 +6,7 @@ Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
 
 - **Review a topic:** open the [study guide index](chapters/README.md).
 - **Find a completed lesson:** use the chapter links below.
-- **Latest lesson:** [8.4 — Tests](#chapter-8).
+- **Latest lesson:** [10.3 — OAuth](#chapter-10).
 
 ## Lesson log
 
@@ -18,6 +18,7 @@ Only recorded lessons are listed; gaps in numbering are intentional.
 sentence, then try explaining the idea without looking. Diagrams render on GitHub;
 no image downloads or plugins are required.
 
+- [Chapter 10 — MCP](#chapter-10) · 10.3–10.2
 - [Chapter 8 — Feedback Loops](#chapter-8) · 8.4–8.1
 - [Chapter 7](#chapter-7) · 7.2–7.1
 - [Chapter 6](#chapter-6) · 6.12–6.2
@@ -30,7 +31,67 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
 ---
 
-<a id="chapter-8"></a>
+<a id="chapter-10"></a>
+
+## 10.3 — OAuth · 2026-12-10 · +373 XP
+
+**What the lesson asked:** Configure Notion as an MCP server with OAuth enabled,
+then confirm it connects after you authorize it in the browser.
+
+**What changed:** `opencode.jsonc` gained a `notion` entry under `mcp.servers` with
+`type: "remote"` and `url: "https://mcp.notion.com/mcp"`. No `headers` and no
+`oauth` block are stored: Notion supports Dynamic Client Registration, so OpenCode
+detects the auth requirement, runs the flow, and keeps the tokens outside the
+project config. The first step passed on the config alone; the second passed after
+authorizing in the browser. The run awarded 180 lesson XP, 157 Boots Aura XP, and
+36 streak XP.
+
+**Key takeaways**
+
+- OAuth is negotiated, not configured. A remote MCP server that supports Dynamic
+  Client Registration needs only `type` and `url`; OpenCode discovers the
+  authorization endpoints and stores the tokens itself, so no secret ever lands in
+  `opencode.jsonc`.
+- Servers without Dynamic Client Registration (GitHub MCP is the example) are the
+  exception: they need an `oauth` block with `client_id` and `client_secret`, which
+  you register yourself. Keep those out of the file with `{env:VAR}` references.
+- Authorization is a one-time browser step per server. The token is cached, which
+  is why later sessions connect without prompting.
+- The same `mcp.servers` shape from 10.2 covers both cases: a public endpoint
+  (Context7) and an OAuth-protected one (Notion) differ only in what the server
+  asks for during the handshake.
+- Debug with `opencode mcp list` (shows each server's auth status), `opencode mcp
+  auth <name>` to start a flow, and `opencode mcp logout <name>` to clear stored
+  credentials. An expired or revoked token shows up as a connection failure, not a
+  config error, so re-authorize before editing the JSON.
+
+```mermaid
+flowchart LR
+    A[opencode.jsonc] --> B["mcp.servers.notion"]
+    B --> C[type: remote]
+    B --> D[url: mcp.notion.com/mcp]
+    C --> E{Server supports OAuth?}
+    D --> E
+    E -->|yes| F[Browser authorize]
+    F --> G[Token cached by OpenCode]
+    G --> H[Connected]
+```
+
+**Remember:** With OAuth, the config holds only the URL; the browser holds the
+permission. / 使用 OAuth 時，設定檔只放網址，授權則由瀏覽器完成。
+
+**中文摘要**
+
+本課把 Notion 設為 MCP 伺服器並啟用 OAuth。`opencode.jsonc` 的 `mcp.servers`
+下新增 `notion`，只設定 `type: "remote"` 與 `url`，不存放任何 client secret。
+因為 Notion 支援 Dynamic Client Registration，OpenCode 會自動偵測授權需求、
+完成流程並自行保存 token，所以只要在瀏覽器授權一次，之後就能直接連線。
+若伺服器不支援動態註冊（例如 GitHub MCP），才需要在 `oauth` 區塊提供
+`client_id` 與 `client_secret`，並可用 `{env:VAR}` 避免寫死在檔案裡。
+可用 `opencode mcp list` 檢查狀態、`opencode mcp auth <name>` 重新授權、
+`opencode mcp logout <name>` 清除憑證。兩項檢查皆通過，本次獲得 373 XP。
+
+---
 
 ## 10.2 — Configure MCP · 2026-12-10 · +520 XP
 
@@ -385,6 +446,8 @@ Skill 本質上就是可重複使用的提示，以目錄形式存放 Markdown �
 實際呼叫後四項檢查全數通過（162 個測試、格式、lint、型別檢查），獲得 412 XP。
 
 ---
+
+<a id="chapter-8"></a>
 
 ## 8.4 — Tests · 2026-11-30 · +140 XP
 
