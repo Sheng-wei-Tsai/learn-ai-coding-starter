@@ -6,7 +6,7 @@ Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
 
 - **Review a topic:** open the [study guide index](chapters/README.md).
 - **Find a completed lesson:** use the chapter links below.
-- **Latest lesson:** [10.3 — OAuth](#chapter-10).
+- **Latest lesson:** [10.4 — Code Mode](#chapter-10).
 
 ## Lesson log
 
@@ -18,7 +18,7 @@ Only recorded lessons are listed; gaps in numbering are intentional.
 sentence, then try explaining the idea without looking. Diagrams render on GitHub;
 no image downloads or plugins are required.
 
-- [Chapter 10 — MCP](#chapter-10) · 10.3–10.2
+- [Chapter 10 — MCP](#chapter-10) · 10.4–10.2
 - [Chapter 8 — Feedback Loops](#chapter-8) · 8.4–8.1
 - [Chapter 7](#chapter-7) · 7.2–7.1
 - [Chapter 6](#chapter-6) · 6.12–6.2
@@ -32,6 +32,64 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 ---
 
 <a id="chapter-10"></a>
+
+## 10.4 — Code Mode · 2026-12-16 · +380 XP
+
+**What the lesson asked:** Use Code Mode to drive the GitHub REST API through
+Context7, find the issue filed by `theodore-s-beers` about variable names
+containing digits, fix the behavior, and add regression tests.
+
+**What changed:** `sloperator/lexer/scanner.py` — `is_identifier_char` now returns
+`is_identifier_start(ch) or is_digit(ch)`, so identifiers match the spec's
+`[A-Za-z_][A-Za-z0-9_]*`. `is_identifier_start` is untouched, so a leading digit
+still tokenizes as a number and is rejected as a name. The parser and evaluator
+needed no changes. Regression tests were added to `tests/test_lexer.py` (digits
+after the first character; `2x` still splits into `NUMBER` + `IDENTIFIER`) and
+`tests/test_evaluator.py` (the issue's `score2` program prints `42`; a
+`clanker add2(a1, b2)` covers function and parameter names; `slop 2x = 1✨` still
+raises the syntax error). The run awarded 120 lesson XP, 36 Boots Aura XP, 24
+streak XP, and a 200 XP daily bonus.
+
+**Key takeaways**
+
+- The bug was a one-line mismatch between the spec and the lexer: the spec allowed
+  digits in identifiers, but `is_identifier_char` only accepted start characters.
+  When a spec and an implementation disagree, the spec is the contract.
+- `score2` tokenized as `IDENTIFIER("score")` + `NUMBER("2")`, so the parser failed
+  with `expected '=' after variable name ... found '2'`. The error pointed at the
+  parser, but the cause was upstream in the lexer.
+- Keeping `is_identifier_start` separate from `is_identifier_char` is what makes
+  "digits allowed, but not first" a one-line change instead of a special case.
+- Fetch issues with the REST API (`/repos/{owner}/{repo}/issues?state=all`) and
+  filter by `user.login`; the issue body's acceptance criteria become the test
+  list.
+- Run the full suite plus format, lint, and type checks before calling a fix done.
+
+```mermaid
+flowchart LR
+    A["score2"] --> B{is_identifier_start?}
+    B -->|s| C[identifier loop]
+    C --> D{is_identifier_char?}
+    D -->|"letter, _, or digit"| C
+    D -->|no| E["IDENTIFIER score2"]
+    F["2x"] --> G{is_identifier_start?}
+    G -->|no| H["NUMBER 2, then IDENTIFIER x"]
+```
+
+**Remember:** Digits belong after the first character, not before it. /
+數字可以出現在識別字中，但不能放在開頭。
+
+**中文摘要**
+
+本課用 Code Mode 透過 Context7 查 GitHub REST API，找出 `theodore-s-beers` 回報的
+變數命名問題：規格允許識別字含數字（`[A-Za-z_][A-Za-z0-9_]*`），但 lexer 的
+`is_identifier_char` 只接受起始字元，導致 `score2` 被切成 `score` 與 `2` 而產生語法錯誤。
+修正只需一行：讓 `is_identifier_char` 也接受數字，同時保留 `is_identifier_start`
+不含數字，因此識別字仍不能以數字開頭。parser 與 evaluator 無需修改。另補上
+lexer 與 evaluator 的迴歸測試，涵蓋變數、函式與參數名稱含數字的情況。全套測試、
+格式、lint 與型別檢查皆通過，本次獲得 380 XP。
+
+---
 
 ## 10.3 — OAuth · 2026-12-10 · +373 XP
 
