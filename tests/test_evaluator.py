@@ -330,3 +330,24 @@ hallucinate(n)✨"""
 def test_empty_program_produces_nothing():
     result = run_source("— nothing but a comment\n")
     assert (result.stdout, result.stderr, result.exit_code) == ("", "", 0)
+
+
+def test_variable_names_may_contain_digits():
+    source = """slop score2 = 40✨
+score2 = score2 + 2✨
+hallucinate(score2)✨"""
+    assert run(source) == "42\n"
+
+
+def test_function_and_parameter_names_may_contain_digits():
+    source = """clanker add2(a1, b2) {
+    ship a1 + b2✨
+}
+hallucinate(add2(40, 2))✨"""
+    assert run(source) == "42\n"
+
+
+def test_variable_name_cannot_start_with_a_digit():
+    assert fails("slop 2x = 1✨") == (
+        "SlopLang syntax error at line 1: expected a variable name after 'slop', found '2'"
+    )
