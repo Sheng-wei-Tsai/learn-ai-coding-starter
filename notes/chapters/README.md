@@ -15,6 +15,8 @@ dated assignments, implementation details, and submission results.
   caching, and keeping working memory relevant.
 - **Chapter 8:** [Feedback Loops](feedback-loops.md) — automated checks,
   inspecting failures, fixing, and verifying again.
+- **Chapter 10:** [Context Bloat](context-bloat.md) — MCP tool catalogs, disabling
+  servers, and denying individual tools.
 
 ## Topic companions
 
