@@ -6,7 +6,7 @@ Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
 
 - **Review a topic:** open the [study guide index](chapters/README.md).
 - **Find a completed lesson:** use the chapter links below.
-- **Latest lesson:** [10.4 — Code Mode](#chapter-10).
+- **Latest lesson:** [10.5 — Context Bloat](#chapter-10).
 
 ## Lesson log
 
@@ -18,7 +18,7 @@ Only recorded lessons are listed; gaps in numbering are intentional.
 sentence, then try explaining the idea without looking. Diagrams render on GitHub;
 no image downloads or plugins are required.
 
-- [Chapter 10 — MCP](#chapter-10) · 10.4–10.2
+- [Chapter 10 — MCP](#chapter-10) · 10.5–10.2
 - [Chapter 8 — Feedback Loops](#chapter-8) · 8.4–8.1
 - [Chapter 7](#chapter-7) · 7.2–7.1
 - [Chapter 6](#chapter-6) · 6.12–6.2
@@ -32,6 +32,51 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 ---
 
 <a id="chapter-10"></a>
+
+## 10.5 — Context Bloat · 2026-12-18 · +344 XP
+
+**What the lesson asked:** Disable the Celesketch MCP server while keeping
+Context7 enabled, so the agent's tool list stops carrying a server it isn't using.
+
+**What changed:** `opencode.jsonc` — added a `celesketch` entry under
+`mcp.servers` with `type: "remote"`, `url: "https://www.celesketch.com/mcp"`,
+and `"disabled": true`. `context7` is untouched (no `disabled` key, so it stays
+on). The first submission failed because `celesketch` was missing from the config
+entirely; the check wants the server present *and* disabled, not absent. The run
+awarded 120 lesson XP, 24 streak XP, and a 200 XP daily bonus.
+
+**Key takeaways**
+
+- Every enabled MCP server's tools are injected into the model's context on every
+  turn. Unused servers are pure token overhead — that's context bloat.
+- `"disabled": true` keeps the server's config (URL, headers, OAuth) in the file
+  so you can flip it back on later, while removing its tools from the session.
+- Absent ≠ disabled. A check that asserts a server is disabled expects the entry
+  to exist with `disabled: true`; deleting the entry fails it.
+- The same idea applies to the tool list itself: if a namespace isn't showing up
+  in `search`, check whether its server is disabled or failed to connect.
+
+```mermaid
+flowchart LR
+    A[opencode.jsonc] --> B[mcp.servers]
+    B --> C["context7 (enabled)"]
+    B --> D["celesketch (disabled: true)"]
+    C --> E[tools in context]
+    D --> F[no tools loaded]
+```
+
+**Remember:** Disable a server, don't delete it — the config stays, the tools go. /
+停用伺服器而不是刪除它：設定留著，工具不載入。
+
+**中文摘要**
+
+本課處理 context bloat：每個啟用的 MCP 伺服器都會把工具清單塞進模型的上下文，
+沒在用的伺服器只是浪費 token。做法是在 `opencode.jsonc` 的 `mcp.servers` 補上
+`celesketch`（`type: "remote"`、`url: "https://www.celesketch.com/mcp"`），並加上
+`"disabled": true`，而 `context7` 保持啟用。第一次提交失敗是因為設定檔裡根本沒有
+`celesketch`——檢查要求的是「存在且停用」，不是「不存在」。本次獲得 344 XP。
+
+---
 
 ## 10.4 — Code Mode · 2026-12-16 · +380 XP
 

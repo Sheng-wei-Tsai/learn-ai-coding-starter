@@ -22,6 +22,11 @@
         "type": "remote",
         "url": "https://mcp.context7.com/mcp"
       },
+      "celesketch": {
+        "type": "remote",
+        "url": "https://www.celesketch.com/mcp",
+        "disabled": true
+      },
       "notion": {
         "type": "remote",
         "url": "https://mcp.notion.com/mcp"
