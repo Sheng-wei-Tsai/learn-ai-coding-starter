@@ -17,6 +17,8 @@ dated assignments, implementation details, and submission results.
   inspecting failures, fixing, and verifying again.
 - **Chapter 10:** [Context Bloat](context-bloat.md) — MCP tool catalogs, disabling
   servers, and denying individual tools.
+- **Chapter 10:** [Browser Automation](browser-automation.md) — driving a browser
+  from text, the browser feedback loop, and what still needs a human.
 
 ## Topic companions
 
