@@ -19,6 +19,8 @@ dated assignments, implementation details, and submission results.
   servers, and denying individual tools.
 - **Chapter 10:** [Browser Automation](browser-automation.md) — driving a browser
   from text, the browser feedback loop, and what still needs a human.
+- **Chapter 10:** [Accessibility Trees](accessibility-trees.md) — name, role, state,
+  description; what the tree misses; and why semantic HTML helps agents.
 
 ## Topic companions
 
