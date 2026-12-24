@@ -6,7 +6,7 @@ Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
 
 - **Review a topic:** open the [study guide index](chapters/README.md).
 - **Find a completed lesson:** use the chapter links below.
-- **Latest lesson:** [11.5 — Playwright MCP](#chapter-11).
+- **Latest lesson:** [11.6 — Chrome DevTools MCP](#chapter-11).
 
 ## Lesson log
 
@@ -18,7 +18,7 @@ Only recorded lessons are listed; gaps in numbering are intentional.
 sentence, then try explaining the idea without looking. Diagrams render on GitHub;
 no image downloads or plugins are required.
 
-- [Chapter 11](#chapter-11) · 11.5–11.4
+- [Chapter 11](#chapter-11) · 11.6–11.4
 - [Chapter 10 — MCP](#chapter-10) · 10.5–10.2
 - [Chapter 8 — Feedback Loops](#chapter-8) · 8.4–8.1
 - [Chapter 7](#chapter-7) · 7.2–7.1
@@ -33,6 +33,80 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 ---
 
 <a id="chapter-11"></a>
+
+## 11.6 — Chrome DevTools MCP · 2026-12-24 · +216 XP
+
+**What the lesson asked:** Fix the playground's missing output when a program
+fails. Running `hallucinate(“before the crash”)✨` followed by
+`hallucinate(1 / 0)✨` should show `before the crash` and the division-by-zero
+runtime error, but the pane showed neither. Disable the Playwright MCP server,
+configure Chrome DevTools MCP, start the playground on port 8080 if needed, run
+the program through the browser, compare the `/run` network response with the
+blank output pane before editing, then fix the page and repeat the flow to verify
+the rendered result.
+
+**What changed:** `opencode.jsonc` — set `"disabled": true` on
+`mcp.servers.playwright` and added a local `chrome-devtools` server with command
+`["bunx", "--bun", "chrome-devtools-mcp@latest", "--isolated"]`.
+`playground/index.html` — removed the early-return block that cleared the output
+whenever `result.stderr` was truthy. Stdout is now rendered first and stderr is
+appended into the red `.err` span, so failed programs show earlier output and
+the error. Before editing, Chrome DevTools MCP showed an empty output snapshot
+and `evaluate_script` returned `outputText: ""`, while the network request
+`POST /run` returned `200` with
+`{"stdout": "before the crash\n", "stderr": "SlopLang runtime error at line 2: division by zero\n", "exit_code": 1}`.
+After the fix, the snapshot and `evaluate_script` showed both lines, the error
+span rendered in red (`rgb(255, 138, 128)`), and `logs/runs.log` recorded
+matching entries. The run awarded 180 lesson XP and 36 streak XP.
+
+**Key takeaways**
+
+- Chrome DevTools MCP exposes DevTools-style network inspection
+  (`list_network_requests`, `get_network_request`) alongside snapshots, clicks,
+  form fills, script evaluation, and screenshots. Check the network response and
+  the rendered DOM together to separate backend bugs from frontend bugs.
+- Here the server was correct: `/run` returned `stdout`, `stderr`, and
+  `exit_code: 1`. The frontend threw both away because an early `if
+  (result.stderr) { output.textContent = ""; return; }` exited before rendering.
+- Never drop `stdout` when `stderr` is present. Render stdout, then append the
+  error in its own styled span so both earlier output and the runtime error stay
+  visible, while error-only and no-output cases still display correctly.
+- Inspect the blank pane and the raw network response *before* editing, then
+  re-run the same failing flow and verify the rendered result plus the log entry.
+- Disable one MCP server before enabling an overlapping one so the agent is not
+  carrying both Playwright and Chrome DevTools tool sets.
+
+```mermaid
+flowchart LR
+    A[Chrome DevTools MCP] --> B[Run failing program]
+    B --> C["Snapshot: blank output pane"]
+    B --> D["POST /run 200: stdout + stderr + exit_code 1"]
+    C --> E[Frontend discards both]
+    D --> E
+    E --> F["Remove early return on result.stderr"]
+    F --> G[Render stdout, then red stderr span]
+    G --> H[Re-run and inspect rendered result]
+    H --> I["Both lines visible; logs/runs.log matches"]
+```
+
+**Remember:** Compare the network response with the rendered pane before
+editing, and never discard stdout just because stderr exists. /
+編輯前先比對網路回應與畫面，且不要因為有 stderr 就丟掉 stdout。
+
+**中文摘要**
+
+本課處理程式失敗時 playground 輸出消失的 bug：執行
+`hallucinate(“before the crash”)✨` 後接 `hallucinate(1 / 0)✨`，應先顯示
+`before the crash`，再顯示除以零的執行期錯誤，但畫面兩者都沒有。先在
+`opencode.jsonc` 停用 Playwright MCP，並新增本機 `chrome-devtools` 伺服器
+`["bunx", "--bun", "chrome-devtools-mcp@latest", "--isolated"]`。用 Chrome DevTools
+MCP 執行後，快照與 `evaluate_script` 顯示輸出面板是空的，但檢查 `POST /run` 的
+網路回應得到 `{"stdout": "before the crash\n", "stderr": "SlopLang runtime error at line 2: division by zero\n", "exit_code": 1}`，
+證明後端有回傳內容，是前端在 `result.stderr` 存在時清空輸出並提前 return。
+修正 `playground/index.html` 移除該段後，重新跑同一流程，快照與輸出都同時包含
+stdout 與紅色的錯誤訊息，`logs/runs.log` 也新增相等紀錄。本次獲得 216 XP。
+
+---
 
 ## 11.5 — Playwright MCP · 2026-12-24 · +216 XP
 
