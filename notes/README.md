@@ -36,12 +36,11 @@ See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
 
 ## 11.4 — Vision Models · 2026-12-24 · +560 XP
 
-**What the lesson asked:** Install Playwright 1.63.0 in `.opencode` with Bun,
-start the SlopLang playground on port 8080, drive Chrome to run
-`hallucinate(“the slop must flow”)✨` at a 375px viewport, use the screenshot to
-show the output pane overflowing the right edge, fix `playground/index.html` so
-output stays readable at narrow and desktop widths, then reload and compare both
-widths.
+**What the lesson asked:** Fix the playground's output pane at narrow screen
+widths so the text stays readable without making the page wider than the browser
+window, using Playwright with installed Google Chrome to reproduce the overflow
+at 375px, capture a screenshot, fix `playground/index.html`, and compare narrow
+and desktop widths after reloading.
 
 **What changed:** `.opencode/package.json` and `.opencode/bun.lock` — added
 `playwright@1.63.0` with `bun add playwright@1.63.0` from `.opencode`.
@@ -57,42 +56,58 @@ screenshots in ignored `logs/screenshots/`. Before: at 375px the output pane was
 
 **Key takeaways**
 
+- A vision model accepts image input alongside text. Instead of reading a
+  semantic description of a page, it can inspect a screenshot's pixels. OpenCode
+  supports image attachments and passes image results from tools to models that
+  can accept them, so check a model's capabilities before paying for tokens or a
+  subscription.
+- Pixels expose problems structured browser data can miss: awkward spacing,
+  clipped or overlapping content, broken responsive layouts, charts/canvases,
+  and pages that technically work but look broken.
+- Pixels are bad selectors. Coordinate clicks are brittle and slow compared
+  with structured browser data; let the accessibility tree find and operate
+  normal controls, then have the vision model answer "does this page look
+  right?"
+- Use an up-to-date installed Google Chrome with its sandbox enabled for browser
+  automation. Playwright's bundled Chromium can lag behind security updates:
+  fine for testing trusted local apps, risky on unfamiliar sites. Keep Chrome
+  updated and leave the sandbox on.
 - A fixed `min-width` on a block overrides `width: 100%` and forces horizontal
   overflow; `max-width: 100%` is the constraint you want for a responsive pane.
-- Wrapping needs both: `white-space: pre-wrap` preserves line breaks while
-  wrapping long lines, and `overflow-wrap: anywhere` handles unbroken tokens.
+  Wrapping also needs `white-space: pre-wrap` for line breaks and
+  `overflow-wrap: anywhere` for unbroken tokens.
 - Verify overflow numerically with `document.documentElement.scrollWidth`
-  against `clientWidth`, not just by eyeballing a screenshot, and compare narrow
+  against `clientWidth`, not only by eyeballing a screenshot, and compare narrow
   and desktop viewports after the fix.
-- Playwright can drive the installed Chrome with `channel: "chrome"`, and
-  `page.setViewportSize({ width })` makes responsive checks reproducible.
-- Capture the overflowing viewport first, then reload the updated page and
-  confirm the layout at both widths.
 
 ```mermaid
 flowchart LR
-    A[Playwright + Chrome] --> B[localhost:8080]
-    B --> C["Run hallucinate(...)✨"]
-    C --> D[viewport 375px]
-    D --> E["before: pre min-width 800px"]
-    E --> F["scrollWidth 824 > 375"]
-    F --> G["fix: pre max-width 100%"]
-    G --> H["after: scrollWidth == clientWidth"]
-    H --> I[verify 375px and 1280px]
+    A[Page] --> B[Accessibility tree / DOM]
+    B --> C[Find and click controls]
+    A --> D[Screenshot pixels]
+    D --> E[Vision model]
+    E --> F{Looks right?}
+    F -->|"no: overflow at 375px"| G["Fix pre: max-width 100%"]
+    G --> H[Reload and compare 375px + 1280px]
 ```
 
-**Remember:** Responsive panes need `max-width: 100%` and wrapping, not a fixed
-minimum width. / 響應式輸出面板需要 `max-width: 100%` 與自動換行，而不是固定最小寬度。
+**Remember:** Let structured browser data click the controls and a vision model
+judge the rendered pixels, with Chrome updated and sandboxed. /
+用結構化瀏覽器資料操作控制項，用視覺模型判斷畫面是否正確，並保持 Chrome 更新與沙箱開啟。
 
 **中文摘要**
 
-本課在 `.opencode` 用 Bun 安裝 `playwright@1.63.0`，啟動 8080 埠的 SlopLang
-playground，並用 Chrome 在 375px 視窗執行 `hallucinate(“the slop must flow”)✨`
-擷取畫面。問題出在 `playground/index.html` 的 `pre { min-width: 800px; }`，讓
-輸出面板在窄螢幕寬達 800px、超出頁面右緣（文件 scrollWidth 824px 對 clientWidth
-375px）。將它改為 `max-width: 100%`，搭配既有的 `white-space: pre-wrap` 與
-`overflow-wrap: anywhere` 後，重新載入並在 375px 與 1280px 兩個寬度驗證：
-scrollWidth 都等於 clientWidth，輸出完整可讀。本次獲得 560 XP。
+本課介紹視覺模型（vision models）：除了文字，也能接收圖片輸入，直接檢視截圖像素，
+因此能發現結構化資料看不到的視覺問題，例如間距怪異、內容被裁切或重疊、響應式版面
+破損、圖表與 canvas 顯示異常。不過像素不適合當作操作頁面的選擇器——用座標點擊既慢又
+脆弱；正確分工是用 accessibility tree 等結構化資料尋找與操作控制項，再讓視覺模型判斷
+「畫面看起來對不對」。另外，Playwright 內建 Chromium 可能落後安全更新，測試可信的
+本地應用尚可，瀏覽陌生網站應使用已更新且開啟沙箱的 Google Chrome。實作上，我們在
+`.opencode` 以 Bun 安裝 `playwright@1.63.0`，啟動 8080 埠 playground，用 Chrome 在
+375px 視窗執行 `hallucinate(“the slop must flow”)✨`，重現 `pre { min-width: 800px; }`
+造成的水平溢出（文件 scrollWidth 824px 對 clientWidth 375px），改為
+`max-width: 100%` 後，375px 與 1280px 兩種寬度都 scrollWidth 等於 clientWidth，
+輸出完整可讀。本次獲得 560 XP。
 
 ---
 
