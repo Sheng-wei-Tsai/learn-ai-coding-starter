@@ -6,7 +6,7 @@ Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
 
 - **Review a topic:** open the [study guide index](chapters/README.md).
 - **Find a completed lesson:** use the chapter links below.
-- **Latest lesson:** [11.6 — Chrome DevTools MCP](#chapter-11).
+- **Latest lesson:** [12.1 — Plugins](#chapter-12).
 
 ## Lesson log
 
@@ -18,6 +18,7 @@ Only recorded lessons are listed; gaps in numbering are intentional.
 sentence, then try explaining the idea without looking. Diagrams render on GitHub;
 no image downloads or plugins are required.
 
+- [Chapter 12 — Plugins](#chapter-12) · 12.1
 - [Chapter 11](#chapter-11) · 11.6–11.4
 - [Chapter 10 — MCP](#chapter-10) · 10.5–10.2
 - [Chapter 8 — Feedback Loops](#chapter-8) · 8.4–8.1
@@ -29,6 +30,70 @@ no image downloads or plugins are required.
 
 Workflow: after every passing lesson run, a new section is added here and pushed.
 See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
+
+---
+
+<a id="chapter-12"></a>
+
+## 12.1 — Plugins · 2026-12-24
+
+**What the lesson asked:** Understand what OpenCode plugins are, how they differ
+from tools that the model chooses to call, and how a plugin is defined and
+hooked into tool execution.
+
+**What changed:** No repository file changes for this lesson. The lesson
+introduced plugins as harness-level code that runs automatically at startup or
+on lifecycle events, with the `Plugin.define` API and an audit-log example
+attached to the `execute.after` tool hook.
+
+**Key takeaways**
+
+- Plugins extend OpenCode itself, like editor extensions for VS Code or Neovim.
+  The model does not decide to call them; they run automatically at startup or
+  in response to specific events.
+- Plugins can hook into tool execution, modify model context before a model
+  call, add a new authentication flow, and register new agents, commands,
+  skills, or tools.
+- Example uses: save all TODOs the agent generates to a GitHub issue tracker,
+  keep a local audit log of tool calls, or force an initialize script to run
+  before each new session.
+- For personal workflow tweaks, configuring OpenCode's default experience is
+  usually enough. Plugins shine when sharing a specific experience across a
+  team or publicly.
+- Each plugin has a unique `id` and typically a `setup` function, exported as
+  `Plugin.define({ id, setup })` from `@opencode/plugin`.
+- `ctx.tool.hook("execute.after", handler)` runs after a tool call succeeds or
+  fails. The example opens `audit.jsonl` under `ctx.location.directory` and
+  appends `timestamp`, `sessionID`, `tool`, and `status` for each call.
+- Hook callbacks should handle their own errors (for example, `try/catch`
+  around the file append) so a failed audit write does not break the tool
+  execution path.
+
+```mermaid
+flowchart LR
+    A["OpenCode harness"] --> B["Plugin.define({ id, setup })"]
+    B --> C["Loads automatically (no model decision)"]
+    C --> D["Hook: execute.after"]
+    C --> E["Hooks: transforms, context, auth"]
+    C --> F["Register agents, commands, skills, tools"]
+    D --> G["Audit log / issue tracker / init script"]
+```
+
+**Remember:** Plugins are harness-executed extensions that run on lifecycle
+events, not tools the model chooses to call. /
+外掛是代理框架自動執行的擴充功能，會依生命週期事件觸發，而不是模型自行決定要呼叫的工具。
+
+**中文摘要**
+
+本章介紹 OpenCode 的 Plugins：它們是代理框架（harness）會自動執行的程式，就像 VS Code
+或 Neovim 的擴充功能，模型不會自行決定呼叫，而是在啟動時或特定事件發生時執行。外掛可以
+攔截工具執行、在模型呼叫前修改上下文、新增驗證流程，或註冊新的 agents、commands、skills
+與 tools；常見用途包括將 agent 產生的 TODO 寫入 GitHub issue tracker、記錄本機工具呼叫
+審計日誌，或在每個新 session 開始前執行初始化腳本。個人使用時通常只需調整 OpenCode 的
+預設設定，但若要在團隊或公開分享特定體驗，外掛就很適合。每個外掛有唯一的 `id` 與
+`setup` 函式，以 `Plugin.define({ id, setup })` 從 `@opencode/plugin` 匯出；範例透過
+`ctx.tool.hook("execute.after", ...)` 在工具成功或失敗後，將 timestamp、sessionID、tool
+與 status 寫入專案目錄下的 `audit.jsonl`，並以 try/catch 保護寫檔錯誤。
 
 ---
 
