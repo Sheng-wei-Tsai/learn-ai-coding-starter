@@ -61,50 +61,66 @@ matching entries. The run awarded 180 lesson XP and 36 streak XP.
 
 **Key takeaways**
 
-- Chrome DevTools MCP exposes DevTools-style network inspection
-  (`list_network_requests`, `get_network_request`) alongside snapshots, clicks,
-  form fills, script evaluation, and screenshots. Check the network response and
-  the rendered DOM together to separate backend bugs from frontend bugs.
-- Here the server was correct: `/run` returned `stdout`, `stderr`, and
-  `exit_code: 1`. The frontend threw both away because an early `if
+- Chrome DevTools MCP can navigate, click, fill forms, inspect semantic page
+  snapshots, and take screenshots. That overlaps with Playwright MCP, but Chrome
+  DevTools goes deeper into Chrome itself.
+- It also inspects console messages and source-mapped errors, network requests
+  and responses, Lighthouse audits, performance traces, and JavaScript memory
+  usage (enabled with the `--memory-debugging` flag).
+- The OpenCode config adds a local `chrome-devtools` server with
+  `["bunx", "--bun", "chrome-devtools-mcp@latest", "--isolated"]`; Bun and
+  Google Chrome must be installed. Disable Playwright MCP first when swapping
+  to it so the agent isn't carrying two overlapping tool sets.
+- Which to use: Playwright MCP for user flows and cross-browser automation;
+  Chrome DevTools MCP to dig into browser internals such as network requests,
+  console messages, and performance traces.
+- Chrome DevTools also offers optional coordinate-based tools behind the
+  `--experimental-vision` flag, but prefer semantic targets when the browser
+  provides them.
+- In this bug, the server was correct: `POST /run` returned `stdout`, `stderr`,
+  and `exit_code: 1`. The frontend threw both away because an early `if
   (result.stderr) { output.textContent = ""; return; }` exited before rendering.
+  Comparing the network response and the rendered snapshot before editing
+  isolated the frontend bug.
 - Never drop `stdout` when `stderr` is present. Render stdout, then append the
   error in its own styled span so both earlier output and the runtime error stay
   visible, while error-only and no-output cases still display correctly.
-- Inspect the blank pane and the raw network response *before* editing, then
-  re-run the same failing flow and verify the rendered result plus the log entry.
-- Disable one MCP server before enabling an overlapping one so the agent is not
-  carrying both Playwright and Chrome DevTools tool sets.
 
 ```mermaid
 flowchart LR
-    A[Chrome DevTools MCP] --> B[Run failing program]
-    B --> C["Snapshot: blank output pane"]
-    B --> D["POST /run 200: stdout + stderr + exit_code 1"]
-    C --> E[Frontend discards both]
-    D --> E
-    E --> F["Remove early return on result.stderr"]
-    F --> G[Render stdout, then red stderr span]
-    G --> H[Re-run and inspect rendered result]
-    H --> I["Both lines visible; logs/runs.log matches"]
+    A[Playwright MCP] --> B[User flows + cross-browser automation]
+    C[Chrome DevTools MCP] --> D[Console + source-mapped errors]
+    C --> E[Network requests + responses]
+    C --> F[Lighthouse + performance traces]
+    C --> G["JS memory (--memory-debugging)"]
+    C --> H[Snapshots, clicks, forms, screenshots]
+    E --> I["POST /run 200: stdout + stderr + exit_code 1"]
+    I --> J["Blank pane: remove early return; render stdout + red stderr"]
 ```
 
-**Remember:** Compare the network response with the rendered pane before
-editing, and never discard stdout just because stderr exists. /
-編輯前先比對網路回應與畫面，且不要因為有 stderr 就丟掉 stdout。
+**Remember:** Use Playwright MCP for user flows and Chrome DevTools MCP for
+browser internals; compare network with the rendered pane, and never discard
+stdout just because stderr exists. /
+用 Playwright MCP 處理使用者流程、用 Chrome DevTools MCP 深入瀏覽器內部；比對網路回應
+與畫面，且不要因為有 stderr 就丟掉 stdout。
 
 **中文摘要**
 
-本課處理程式失敗時 playground 輸出消失的 bug：執行
-`hallucinate(“before the crash”)✨` 後接 `hallucinate(1 / 0)✨`，應先顯示
-`before the crash`，再顯示除以零的執行期錯誤，但畫面兩者都沒有。先在
-`opencode.jsonc` 停用 Playwright MCP，並新增本機 `chrome-devtools` 伺服器
-`["bunx", "--bun", "chrome-devtools-mcp@latest", "--isolated"]`。用 Chrome DevTools
-MCP 執行後，快照與 `evaluate_script` 顯示輸出面板是空的，但檢查 `POST /run` 的
-網路回應得到 `{"stdout": "before the crash\n", "stderr": "SlopLang runtime error at line 2: division by zero\n", "exit_code": 1}`，
-證明後端有回傳內容，是前端在 `result.stderr` 存在時清空輸出並提前 return。
-修正 `playground/index.html` 移除該段後，重新跑同一流程，快照與輸出都同時包含
-stdout 與紅色的錯誤訊息，`logs/runs.log` 也新增相等紀錄。本次獲得 216 XP。
+本課介紹 Chrome DevTools MCP 與 Playwright MCP 的差異：兩者都能導覽、點擊、填表單、
+檢視語意頁面快照與截圖，但 Chrome DevTools MCP 能更深入 Chrome 本身，額外檢查 console
+訊息與 source-mapped 錯誤、網路請求和回應、Lighthouse 稽核、效能追蹤，以及加上
+`--memory-debugging` 旗標後的 JavaScript 記憶體用量。設定是在 `opencode.jsonc` 新增
+`chrome-devtools` 本機伺服器，指令為
+`["bunx", "--bun", "chrome-devtools-mcp@latest", "--isolated"]`，需要安裝 Bun 與
+Google Chrome。選擇上，Playwright MCP 適合使用者流程與跨瀏覽器自動化，Chrome DevTools
+MCP 適合深入網路、console 與效能等瀏覽器內部細節；它也有 `--experimental-vision` 的
+座標式工具，但瀏覽器提供語意目標時應優先使用語意目標。實作上，本課先停用 Playwright
+MCP，並用 Chrome DevTools MCP 執行 `hallucinate(“before the crash”)✨` 與
+`hallucinate(1 / 0)✨`：畫面輸出面板是空的，但 `POST /run` 回應其實有
+`{"stdout": "before the crash\n", "stderr": "SlopLang runtime error at line 2: division by zero\n", "exit_code": 1}`，
+問題出在 `playground/index.html` 遇到 `result.stderr` 就清空輸出並提前 return。移除該段
+後重新執行同一流程，快照與輸出都同時包含 stdout 與紅色錯誤訊息，`logs/runs.log` 也新增
+相等紀錄。本次獲得 216 XP。
 
 ---
 
