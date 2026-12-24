@@ -6,7 +6,7 @@ Notes and key takeaways from Boot.dev's **Learn AI Coding** course.
 
 - **Review a topic:** open the [study guide index](chapters/README.md).
 - **Find a completed lesson:** use the chapter links below.
-- **Latest lesson:** [10.5 — Context Bloat](#chapter-10).
+- **Latest lesson:** [11.4 — Vision Models](#chapter-11).
 
 ## Lesson log
 
@@ -18,6 +18,7 @@ Only recorded lessons are listed; gaps in numbering are intentional.
 sentence, then try explaining the idea without looking. Diagrams render on GitHub;
 no image downloads or plugins are required.
 
+- [Chapter 11](#chapter-11) · 11.4
 - [Chapter 10 — MCP](#chapter-10) · 10.5–10.2
 - [Chapter 8 — Feedback Loops](#chapter-8) · 8.4–8.1
 - [Chapter 7](#chapter-7) · 7.2–7.1
@@ -28,6 +29,70 @@ no image downloads or plugins are required.
 
 Workflow: after every passing lesson run, a new section is added here and pushed.
 See `AGENTS.md` for the rule, or run `/lesson-notes` to do it on demand.
+
+---
+
+<a id="chapter-11"></a>
+
+## 11.4 — Vision Models · 2026-12-24 · +560 XP
+
+**What the lesson asked:** Install Playwright 1.63.0 in `.opencode` with Bun,
+start the SlopLang playground on port 8080, drive Chrome to run
+`hallucinate(“the slop must flow”)✨` at a 375px viewport, use the screenshot to
+show the output pane overflowing the right edge, fix `playground/index.html` so
+output stays readable at narrow and desktop widths, then reload and compare both
+widths.
+
+**What changed:** `.opencode/package.json` and `.opencode/bun.lock` — added
+`playwright@1.63.0` with `bun add playwright@1.63.0` from `.opencode`.
+`playground/index.html` — replaced the `pre` rule's `min-width: 800px` with
+`max-width: 100%`, letting the output pane shrink with the page while keeping
+`white-space: pre-wrap` and `overflow-wrap: anywhere` for wrapping. Playwright
+drove system Chrome at `http://localhost:8080` and captured before/after
+screenshots in ignored `logs/screenshots/`. Before: at 375px the output pane was
+800px wide (right edge 824px), and document `scrollWidth` was 824px versus
+`clientWidth` 375px. After: `scrollWidth == clientWidth` at both 375px (output
+327px wide, right edge 351px) and 1280px (output 1232px wide, right edge
+1256px). The run awarded 300 lesson XP, 60 streak XP, and a 200 XP daily bonus.
+
+**Key takeaways**
+
+- A fixed `min-width` on a block overrides `width: 100%` and forces horizontal
+  overflow; `max-width: 100%` is the constraint you want for a responsive pane.
+- Wrapping needs both: `white-space: pre-wrap` preserves line breaks while
+  wrapping long lines, and `overflow-wrap: anywhere` handles unbroken tokens.
+- Verify overflow numerically with `document.documentElement.scrollWidth`
+  against `clientWidth`, not just by eyeballing a screenshot, and compare narrow
+  and desktop viewports after the fix.
+- Playwright can drive the installed Chrome with `channel: "chrome"`, and
+  `page.setViewportSize({ width })` makes responsive checks reproducible.
+- Capture the overflowing viewport first, then reload the updated page and
+  confirm the layout at both widths.
+
+```mermaid
+flowchart LR
+    A[Playwright + Chrome] --> B[localhost:8080]
+    B --> C["Run hallucinate(...)✨"]
+    C --> D[viewport 375px]
+    D --> E["before: pre min-width 800px"]
+    E --> F["scrollWidth 824 > 375"]
+    F --> G["fix: pre max-width 100%"]
+    G --> H["after: scrollWidth == clientWidth"]
+    H --> I[verify 375px and 1280px]
+```
+
+**Remember:** Responsive panes need `max-width: 100%` and wrapping, not a fixed
+minimum width. / 響應式輸出面板需要 `max-width: 100%` 與自動換行，而不是固定最小寬度。
+
+**中文摘要**
+
+本課在 `.opencode` 用 Bun 安裝 `playwright@1.63.0`，啟動 8080 埠的 SlopLang
+playground，並用 Chrome 在 375px 視窗執行 `hallucinate(“the slop must flow”)✨`
+擷取畫面。問題出在 `playground/index.html` 的 `pre { min-width: 800px; }`，讓
+輸出面板在窄螢幕寬達 800px、超出頁面右緣（文件 scrollWidth 824px 對 clientWidth
+375px）。將它改為 `max-width: 100%`，搭配既有的 `white-space: pre-wrap` 與
+`overflow-wrap: anywhere` 後，重新載入並在 375px 與 1280px 兩個寬度驗證：
+scrollWidth 都等於 clientWidth，輸出完整可讀。本次獲得 560 XP。
 
 ---
 
