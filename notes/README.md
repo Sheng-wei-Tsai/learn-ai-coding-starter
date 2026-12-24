@@ -44,69 +44,74 @@ if needed, use Playwright MCP to open the playground, enter
 
 **What changed:** `opencode.jsonc` — added a local `playwright` server under
 `mcp.servers` with command
-`["bunx", "--bun", "@playwright/mcp@latest", "--isolated", "--browser", "chrome"]`.
+`["bunx", "--bun", "@playwright/mcp@0.0.80", "--isolated", "--browser", "chrome"]`.
 The first submission failed because the check required `--bun` and `--isolated`
 in addition to `bunx`, the `@playwright/mcp` package, and the `--browser chrome`
-pair; adding them passed. `.gitignore` — added `.playwright-mcp/` so local
-Playwright MCP snapshots, screenshots, and console logs stay untracked. The
-playground was already listening on port 8080. Playwright MCP navigated to
-`http://localhost:8080`, typed the program into `#source`, clicked `#run`, and
-confirmed the snapshot output was `browser slop 42` (evaluate returned
-`browser slop 42\n`). The new final line of `logs/runs.log` was
+pair; adding them passed. The package is pinned to `@playwright/mcp@0.0.80` as
+shown in the lesson. `.gitignore` — added `.playwright-mcp/` so local Playwright
+MCP snapshots, screenshots, and console logs stay untracked. The playground was
+already listening on port 8080. Playwright MCP navigated to `http://localhost:8080`,
+typed the program into `#source`, clicked `#run`, and confirmed the snapshot
+output was `browser slop 42` (evaluate returned `browser slop 42\n`). The new
+final line of `logs/runs.log` was
 `{"stdout": "browser slop 42\n", "stderr": "", "exit_code": 0}`. The run awarded
 180 lesson XP and 36 streak XP.
 
 **Key takeaways**
 
+- Playwright MCP gives an agent control of a real browser through the Model
+  Context Protocol: navigate pages, inspect accessibility snapshots, fill forms,
+  click controls, and capture screenshots.
 - OpenCode local MCP servers live under `mcp.servers.<name>` with `type: "local"`
-  and a `command` array. The Playwright entry uses `bunx --bun` to run the
-  `@playwright/mcp` package on Bun, `--browser chrome` to use installed Google
-  Chrome, and `--isolated` to keep the browser profile in memory instead of
-  persisting it to disk.
-- `--isolated` is the privacy-friendly default for automation: each session gets
-  a fresh in-memory profile, so no cookies or browser state carry over or land on
+  and a `command` array. The Playwright entry uses `bunx --bun` to run the pinned
+  `@playwright/mcp@0.0.80` package on Bun, `--isolated` to start with a temporary
+  in-memory profile, and `--browser chrome` to select installed Google Chrome.
+- `--isolated` makes tests repeatable and private: cookies and local storage
+  disappear when the session closes instead of persisting between runs or on
   disk.
-- Playwright MCP exposes structured browser tools: navigate, accessibility
-  snapshot, type, click, wait for text, evaluate, and screenshot. Use those
-  selectors and snapshots to drive the page rather than guessing pixel
-  coordinates, then use browser results to judge the rendered output.
-- Add `.playwright-mcp/` to `.gitignore`; the server writes page snapshots,
-  console logs, and screenshots there by default.
-- Verify both sides of an exercise: the visible page output (`browser slop 42`)
-  and the server-side record in `logs/runs.log`.
+- With `--browser chrome`, Chrome's sandbox is on by default.
+- Playwright MCP uses accessibility snapshots by default, so even a text-only
+  model can locate a button by role and name, click it, and inspect the updated
+  page. Coordinate-based vision tools are optional and require an
+  image-capable model plus `--caps=vision`.
+- Add `.playwright-mcp/` to `.gitignore`; the server writes local snapshots,
+  screenshots, and console logs there. Verify both the page output
+  (`browser slop 42`) and the server-side record in `logs/runs.log`.
 
 ```mermaid
 flowchart LR
     A[opencode.jsonc] --> B["mcp.servers.playwright"]
-    B --> C["bunx --bun @playwright/mcp@latest"]
+    B --> C["bunx --bun @playwright/mcp@0.0.80"]
     C --> D["--isolated --browser chrome"]
-    D --> E[Playwright MCP tools]
-    E --> F[Open localhost:8080]
+    D --> E["Chrome: temporary profile + sandbox"]
+    E --> F[Accessibility snapshots]
     F --> G["Type hallucinate(...)✨ and click Run"]
     G --> H["Page output: browser slop 42"]
     H --> I["logs/runs.log entry confirmed"]
 ```
 
-**Remember:** Configure Playwright MCP with Bun, installed Chrome, and an
-isolated in-memory profile; drive controls via snapshots, then verify both the
-page output and the run log. /
-用 Bun、已安裝的 Chrome 與隔離的記憶體瀏覽器設定檔設定 Playwright MCP；透過快照操作
-控制項，並同時確認頁面輸出與執行紀錄。
+**Remember:** Use Playwright MCP with a temporary isolated profile in sandboxed
+Chrome, operate controls via accessibility snapshots, and verify both the page
+output and the run log. /
+用 Playwright MCP 搭配沙箱 Chrome 中的暫時隔離設定檔，透過無障礙快照操作控制項，
+並同時確認頁面輸出與執行紀錄。
 
 **中文摘要**
 
-本課設定 Playwright MCP：在 `opencode.jsonc` 的 `mcp.servers` 新增本機
-`playwright` 伺服器，指令為
-`["bunx", "--bun", "@playwright/mcp@latest", "--isolated", "--browser", "chrome"]`。
-第一次提交失敗，因為檢查要求指令必須包含 `--bun` 與 `--isolated`；補上後通過。
-`--bun` 讓 `bunx` 以 Bun 執行，`--browser chrome` 使用已安裝的 Google Chrome，
-`--isolated` 讓瀏覽器設定檔只存在記憶體、不寫入磁碟。另將 `.playwright-mcp/` 加入
-`.gitignore`，避免 Playwright MCP 產生的快照、截圖與 console 紀錄進入版本控制。
-playground 已在 8080 埠執行；透過 Playwright MCP 的 navigate、snapshot、type、
-click 等工具輸入 `hallucinate(“browser slop”, 42)✨` 並按下 Run，頁面顯示
-`browser slop 42`，而 `logs/runs.log` 新增
-`{"stdout": "browser slop 42\n", "stderr": "", "exit_code": 0}`，兩邊都確認成功。
-本次獲得 216 XP。
+本課介紹 Playwright MCP：透過 Model Context Protocol 讓代理控制真實瀏覽器，可導覽頁面、
+檢視無障礙快照、填寫表單、點擊控制項與擷取截圖。設定是在 `opencode.jsonc` 的
+`mcp.servers` 新增本機 `playwright` 伺服器，指令為
+`["bunx", "--bun", "@playwright/mcp@0.0.80", "--isolated", "--browser", "chrome"]`。
+第一次提交失敗，因為檢查要求指令包含 `--bun` 與 `--isolated`；補上後通過。
+`--isolated` 會以暫時的記憶體設定檔啟動瀏覽器，工作階段結束後 cookie 與 local storage
+就會消失，適合可重複的本機測試；`--browser chrome` 選用本機安裝的 Google Chrome，
+且預設開啟 Chrome 沙箱。Playwright MCP 預設使用無障礙快照，因此純文字模型也能依角色與
+名稱找到按鈕、點擊並檢視更新後的頁面；座標式視覺工具是選用的，需要支援圖片的模型並加上
+`--caps=vision`。另將 `.playwright-mcp/` 加入 `.gitignore`，避免本機快照、截圖與 console
+紀錄進入版本控制。playground 已在 8080 埠執行；透過 Playwright MCP 開啟、輸入
+`hallucinate(“browser slop”, 42)✨` 並按下 Run，頁面顯示 `browser slop 42`，而
+`logs/runs.log` 新增 `{"stdout": "browser slop 42\n", "stderr": "", "exit_code": 0}`，
+兩邊都確認成功。本次獲得 216 XP。
 
 ---
 

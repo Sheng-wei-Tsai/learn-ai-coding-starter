@@ -36,7 +36,7 @@
         "command": [
           "bunx",
           "--bun",
-          "@playwright/mcp@latest",
+          "@playwright/mcp@0.0.80",
           "--isolated",
           "--browser",
           "chrome"
